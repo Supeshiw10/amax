@@ -128,7 +128,7 @@ export type CardField =
   | { name: string; label: string; kind: "pick"; value?: string; options: { value: string; label: string; detail?: string }[]; free?: boolean; add?: string }
   | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
-export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } } };
+export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string } };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };
 
 export type McpToolDef = {

@@ -5,7 +5,9 @@ import type { CardForm as Form } from "@amax/core";
 import type { Edits, FieldCheck } from "@amax/chat";
 import { CHECK_FAILED } from "@amax/chat/field-check";
 import { CardForm } from "./CardForm";
-import { checkResultOf, confirmLabel, edited, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
+import { checkResultOf, confirmLabel, edited, fill, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
+import { FormReview } from "./FormReview";
+import { press, summaryLines, type Press, type Stage } from "./review-step";
 
 type Props = {
   form: Form; input: Record<string, unknown>; fallback: string; busy: boolean; note?: string; field?: string;
@@ -21,7 +23,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   const [verified, setVerified] = useState(false);
   const [info, setInfo] = useState<string | undefined>(form.note);
   const [shown, setShown] = useState(note);
-  const [checking, setChecking] = useState(false);
+  const [checking, setChecking] = useState(false), [stage, setStage] = useState<Stage>("form");
   const typed = useRef<Set<string> | null>(null);
   typed.current ??= startTyped(form, values);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,15 +54,25 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   }
 
   const blocked = busy || checking || Boolean(check.message);
+  function go(button: Press) {
+    const step = press(form, stage, button);
+    setStage(step.stage);
+    if (step.send === "confirm") onConfirm(edited(form, values));
+    else if (step.send === "cancel") onCancel();
+  }
+  if (form.review && stage === "summary") {
+    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} busy={busy}
+      onEdit={() => go("edit")} onCancel={() => go("cancel")} onConfirm={() => go("confirm")} />;
+  }
   return (
     <>
       <CardForm form={form} values={values} check={check} verified={verified} notice={notice} disabled={busy} onValue={onValue} />
       {info && !checking && <p className="cc-help" aria-live="polite">{info}</p>}
       {busy ? <p className="muted">Working on it…</p> : (
         <div className="cc-acts">
-          <button className="btn sm primary" type="button" disabled={blocked} onClick={() => onConfirm(edited(form, values))}>{confirmLabel(form, values, fallback)}</button>
-          <button className="cc-quiet" type="button" onClick={onEdit}>Edit</button>
-          <button className="cc-quiet" type="button" onClick={onCancel}>Cancel</button>
+          <button className="btn sm primary" type="button" disabled={blocked} onClick={() => go("add")}>{confirmLabel(form, values, fallback)}</button>
+          {!form.review && <button className="cc-quiet" type="button" onClick={onEdit}>Edit</button>}
+          <button className="cc-quiet" type="button" onClick={() => go("cancel")}>Cancel</button>
         </div>
       )}
     </>

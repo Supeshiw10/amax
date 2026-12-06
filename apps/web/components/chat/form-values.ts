@@ -41,7 +41,7 @@ export function withValue(form: CardForm, values: Values, typed: Set<string>, na
   return followDates(form, next, name);
 }
 
-const fill = (label: string, values: Values) => label.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || "…");
+export const fill = (label: string, values: Values) => label.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || "…");
 
 const shown = (form: CardForm, values: Values): Values => Object.fromEntries(Object.entries(values).map(([k, v]) => {
   const f = form.fields.find((x) => x.name === k);

@@ -196,12 +196,13 @@ Plan splits the tasks in this order:
   apps/web/components/chat/pick-items.ts, apps/web/components/chat/FormDate.tsx, apps/web/components/chat/form-dates.ts,
   apps/web/components/chat/CardForm.tsx, apps/web/components/chat/form-values.ts, packages/ui/src/styles/chat.css,
   apps/web/tests/form-pick-205.test.ts, apps/web/tests/form-date-205.test.ts
-- [ ] `T2` — Summary step for form cards (AC-6)
+- [x] `T2` — Summary step for form cards (AC-6)
   - A form with `review` makes its primary button ("Add Nimal Perera") show a summary of every answer instead of running
     the tool.
   - The summary's **Edit** goes back to the filled card, **Cancel** closes it, and only **Confirm** sends the write.
   - A test checks the tool runs once, on Confirm, and never on Add, Edit or Cancel.
   Files: packages/core/src/module.ts, apps/web/components/chat/FormConfirm.tsx, apps/web/components/chat/FormReview.tsx,
+  apps/web/components/chat/review-step.ts, apps/web/components/chat/form-values.ts, packages/ui/src/styles/chat.css,
   apps/web/tests/form-review-205.test.ts
   Depends: T1
 - [ ] `T3` — The Add person card rebuilt (AC-1 card, AC-2, AC-3, AC-4, AC-5)
