@@ -1,6 +1,7 @@
 import { monthName, monthRange, type CardField, type CardForm } from "@amax/core";
 import type { FieldCheck } from "@amax/chat";
 import { followDates, startDates } from "./form-dates";
+import { isShown } from "./form-when";
 
 export type Values = Record<string, string>;
 
@@ -73,4 +74,4 @@ const valueOf = (f: CardField, values: Values) => {
   return ticked(values[f.name]).filter((v) => shown.includes(v)).join(",");
 };
 
-export const edited = (form: CardForm, values: Values) => Object.fromEntries(form.fields.map((f) => [f.name, valueOf(f, values)]));
+export const edited = (form: CardForm, values: Values) => Object.fromEntries(form.fields.map((f) => [f.name, isShown(f, values) ? valueOf(f, values) : ""]));

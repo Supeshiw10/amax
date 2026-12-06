@@ -205,7 +205,7 @@ Plan splits the tasks in this order:
   apps/web/components/chat/review-step.ts, apps/web/components/chat/form-values.ts, packages/ui/src/styles/chat.css,
   apps/web/tests/form-review-205.test.ts
   Depends: T1
-- [ ] `T3` — The Add person card rebuilt (AC-1 card, AC-2, AC-3, AC-4, AC-5)
+- [x] `T3` — The Add person card rebuilt (AC-1 card, AC-2, AC-3, AC-4, AC-5)
   - Fields, in order:
     - Name.
     - Role: pick from existing titles, free text allowed.
@@ -217,7 +217,9 @@ Plan splits the tasks in this order:
     - Working region: Sri Lanka or Australia, from the entities' countries.
   - Each field's own message on a missing or invalid value, and a non-blocking duplicate-name note.
   - The summary step (T2) turned on.
-  Files: modules/hr/server/add-person-card.ts, modules/hr/server/queries.ts, modules/hr/tests/add-person-card-205.test.ts
+  Files: modules/hr/server/add-person-card.ts, modules/hr/server/add-person-options.ts, packages/core/src/module.ts,
+  apps/web/components/chat/form-when.ts, apps/web/components/chat/CardForm.tsx, apps/web/components/chat/FormConfirm.tsx,
+  apps/web/components/chat/review-step.ts, apps/web/components/chat/form-values.ts, modules/hr/tests/add-person-card-205.test.ts
   Depends: T1, T2
 - [ ] `T4` — Probation saved on add, and sentence pre-fill (AC-7, AC-8 write)
   - `AddPersonInput` and its draft gain `onProbation` and `probationEndsOn`. The end date is checked after the start

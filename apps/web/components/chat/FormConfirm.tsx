@@ -7,6 +7,7 @@ import { CHECK_FAILED } from "@amax/chat/field-check";
 import { CardForm } from "./CardForm";
 import { checkResultOf, confirmLabel, edited, fill, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
 import { FormReview } from "./FormReview";
+import { missingRequired } from "./form-when";
 import { press, summaryLines, type Press, type Stage } from "./review-step";
 
 type Props = {
@@ -52,8 +53,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
     setNotice(undefined);
     ask(next);
   }
-
-  const blocked = busy || checking || Boolean(check.message);
+  const blocked = busy || checking || Boolean(check.message) || missingRequired(form, values);
   function go(button: Press) {
     const step = press(form, stage, button);
     setStage(step.stage);

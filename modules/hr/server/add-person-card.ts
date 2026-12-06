@@ -1,50 +1,55 @@
-import { sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Viewer } from "@amax/auth";
-import { linkableAccount } from "./link";
-import { zoneNote } from "./services";
-import type { ToolCard } from "@amax/core";
+import type { CardField, ToolCard } from "@amax/core";
 import { getRuntime } from "@amax/core/server";
 import { withTenant } from "@amax/db";
 import { CONTRACTS } from "../contracts";
+import { personOptions, sameNameNote, startChips } from "./add-person-options";
+import { linkableAccount } from "./link";
+import { zoneNote } from "./services";
 
-/** 107: the tool's input; `forProject` only names the project to offer next, once the person is added. */
-export const AddPersonInput = z.object({ name: z.string().min(2), title: z.string().min(1), department: z.string().min(1), entity: z.string().min(2), joinedOn: z.string().optional(),
+export const AddPersonInput = z.object({ name: z.string().min(2, "Enter their full name"), title: z.string().min(1, "Enter their role"),
+  department: z.string().min(1, "Pick a department, or add a new one"), entity: z.string().min(2, "Pick Sri Lanka or Australia"), joinedOn: z.string().optional(),
   managerEmployeeNo: z.string().optional(), contract: z.enum(CONTRACTS).optional(), fte: z.number().optional(), grade: z.string().optional(), workEmail: z.string().optional(), forProject: z.string().optional() });
 export type AddPerson = z.infer<typeof AddPersonInput>;
 
-const entities = (v: Viewer) => withTenant(getRuntime().db, v.tenantId, (tx) => tx.execute(sql`select name from core.legal_entity order by name`));
+const REQUIRED = ["name", "title", "department", "joinedOn", "onProbation", "probationEndsOn", "managerEmployeeNo", "entity"];
 
 const linksTo = (v: Viewer, email?: string) => withTenant(getRuntime().db, v.tenantId, (tx) => linkableAccount(tx, email));
 
-/**
- * Review round 2: the card's note as the work email is typed, from the same rule addPerson links by. 110 AC-6: and, as
- * the entity is picked, addPerson's own refusal for an entity with no time zone, or why the entity can't be found.
- */
 export const linkNote = async (v: Viewer, a: Partial<AddPerson>) => {
-  const [account, zone] = await Promise.all([linksTo(v, a.workEmail), a.entity ? withTenant(getRuntime().db, v.tenantId, (tx) => zoneNote(tx, a.entity!)) : undefined]);
-  const notes = [account ? `Links to ${account.name}'s sign-in` : undefined, zone].filter(Boolean);
+  const [same, account, zone] = await Promise.all([sameNameNote(v, a.name), linksTo(v, a.workEmail),
+    a.entity ? withTenant(getRuntime().db, v.tenantId, (tx) => zoneNote(tx, a.entity!)) : undefined]);
+  const notes = [same, account ? `Links to ${account.name}'s sign-in` : undefined, zone].filter(Boolean);
   return notes.length ? notes.join(". ") : undefined;
 };
 
-/** 107 AC-8: Add NAME to HR, a 106 form: their name and work email as given, title and department typed, entity chips. */
+const options = (values: string[]) => values.map((v) => ({ value: v, label: v }));
+
 export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<ToolCard> {
-  const who = a.name ?? "someone";
-  const names = (await entities(v)).map((r) => String(r.name));
-  const note = await linkNote(v, { ...a, entity: a.entity ?? names[0] });
+  const o = await personOptions(v);
+  const region = o.regions.find((r) => r.name === a.entity) ?? o.regions[0];
+  const note = await linkNote(v, { ...a, entity: a.entity ?? region?.name });
+  const fields: CardField[] = [
+    { name: "name", label: "Name", kind: "text" },
+    { name: "title", label: "Role", kind: "pick", options: options(o.titles), free: true },
+    { name: "department", label: "Department", kind: "pick", options: options(o.departments), add: "+ Add new department" },
+    { name: "joinedOn", label: "Start date", kind: "date", chips: region?.today ? startChips(region.today) : [] },
+    { name: "onProbation", label: "Contract type", kind: "chips", options: [{ value: "no", label: "Permanent" }, { value: "yes", label: "Probation" }], required: true },
+    { name: "probationEndsOn", label: "Probation end date", kind: "date", from: "joinedOn", months: 6, when: { field: "onProbation", value: "yes" },
+      chips: [{ label: "3 months", months: 3 }, { label: "6 months", months: 6 }, { label: "1 year", months: 12 }] },
+    { name: "managerEmployeeNo", label: "Reporting manager", kind: "pick", options: o.managers },
+    { name: "entity", label: "Working region", kind: "chips", value: region?.name, options: o.regions.map((r) => ({ value: r.name, label: r.label })), required: true },
+    { name: "workEmail", label: "Work email", kind: "text" },
+  ];
   return {
-    title: `Add ${who} to HR`, lines: [],
-    look: { kind: "Add to HR", confirm: `Add ${who} to HR`, done: `Added ${who} to HR`,
+    title: a.name ? `Add ${a.name}` : "Add person", lines: [],
+    look: { kind: "Add to HR", confirm: "Confirm", done: `Added ${a.name ?? "them"} to HR`,
       ...(a.forProject && a.name ? { next: { label: `Add ${a.name} to ${a.forProject}`, prompt: `Add ${a.name} to ${a.forProject}` } } : {}) },
     form: {
-      fields: [
-        { name: "name", label: "Name", kind: "text" },
-        { name: "workEmail", label: "Work email", kind: "text" },
-        { name: "title", label: "Title", kind: "text" },
-        { name: "department", label: "Department", kind: "text" },
-        { name: "entity", label: "Entity", kind: "chips", value: names[0], options: names.map((n) => ({ value: n, label: n })), required: true },
-      ],
-      confirm: { label: "Add {name} to HR" },
+      fields, required: REQUIRED, optional: { label: "More details", fields: ["workEmail"] },
+      confirm: { label: "Add {name}", unless: { field: "name", label: "Add person" } },
+      review: { title: "Add {name}?", lead: "Check the details before I add {name}." },
       ...(note ? { note } : {}),
     },
   };

@@ -7,6 +7,7 @@ import { FormChecks } from "./FormChecks";
 import { FormChips } from "./FormChips";
 import { FormDate } from "./FormDate";
 import { FormPick } from "./FormPick";
+import { isShown } from "./form-when";
 import { generalOf, hintOf, type Values } from "./form-values";
 
 type Props = {
@@ -40,7 +41,7 @@ function Field({ field, fields, values, check, verified, disabled, onValue }: Om
 
 export function CardForm({ form, values, check, verified, notice, disabled, onValue }: Props) {
   const optional = new Set(form.optional?.fields ?? []);
-  const draw = (f: CardField) => <Field key={f.name} field={f} fields={form.fields} values={values} check={check} verified={verified} disabled={disabled} onValue={onValue} />;
+  const draw = (f: CardField) => !isShown(f, values) ? null : <Field key={f.name} field={f} fields={form.fields} values={values} check={check} verified={verified} disabled={disabled} onValue={onValue} />;
   const [startOpen] = useState(() => form.fields.some((f) => optional.has(f.name) && f.kind === "text" && values[f.name]?.trim()));
   const section = useRef<HTMLDetailsElement>(null);
   const refusedInside = Boolean(check.message && check.field && optional.has(check.field));

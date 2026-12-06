@@ -1,4 +1,5 @@
 import type { CardField, CardForm } from "@amax/core";
+import { shownFields } from "./form-when";
 
 export type Stage = "form" | "summary";
 export type Press = "add" | "edit" | "cancel" | "confirm";
@@ -26,6 +27,6 @@ function shownValue(f: CardField, value: string): string {
   return value;
 }
 
-export const summaryLines = (form: CardForm, values: Record<string, string>) => form.fields
+export const summaryLines = (form: CardForm, values: Record<string, string>) => shownFields(form, values)
   .filter((f) => values[f.name]?.trim())
   .map((f) => ({ label: f.label, value: shownValue(f, values[f.name].trim()) }));
