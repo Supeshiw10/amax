@@ -270,7 +270,7 @@ Plan splits the tasks in this order:
 
 **2. Figures update (AC-9)**
 
-- [ ] `T7` — Figures follow the new person (AC-9)
+- [x] `T7` — Figures follow the new person (AC-9)
   - After Confirm, the page re-renders from `peopleStats` within 2 seconds, through the existing `revalidatePath`.
   - Tests compare the figures before and after each add:
     - **Permanent Sri Lanka Engineering joiner today:** Headcount, the Sri Lanka count, the Engineering bar, this
@@ -280,7 +280,9 @@ Plan splits the tasks in this order:
     - **Future start:** "N more join <date>", and no Headcount change.
     - **New department:** a new bar.
     - **Leavers:** unchanged in every case.
-  Files: modules/hr/server/stats.ts, modules/hr/ui/PeoplePage.tsx, modules/hr/tests/people-figures-205.test.ts
+  - No code change was needed: the page already reads every figure from `peopleStats`, and confirm's `revalidatePath`
+    re-renders it. The test pins that behaviour.
+  Files: modules/hr/tests/people-figures-205.test.ts
   Depends: T4
 
 **3. People management list (AC-10)**
