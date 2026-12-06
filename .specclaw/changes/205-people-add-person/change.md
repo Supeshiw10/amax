@@ -372,12 +372,17 @@ Plan splits the tasks in this order:
     person page uses the same chip.
   Files: modules/hr/ui/parts.tsx, modules/hr/tests/status-timeline-205.test.ts
   Depends: T8
-- [ ] `T10` — Review due and overdue rows (AC-12)
+- [x] `T10` — Review due and overdue rows (AC-12)
   - A probation ending this month: a light amber row, a warning icon and "Review due". Overdue: a light red row and
     "Review overdue".
   - The text is read by screen readers, so the colour is never the only signal.
   - WCAG 2.2 AA contrast in the light and dark themes, checked with axe.
-  Files: modules/hr/ui/Directory.tsx, modules/hr/ui/hr.css, apps/web/tests/e2e/people-205.spec.ts
+  - Built: `reviewOf` in parts.tsx decides due or overdue; the chip and the row use it, so they never disagree. The row
+    colours reuse the warn and bad chip tokens. In a review row the grey "Today" text uses the normal text colour,
+    because axe found it too faint on amber in dark mode.
+  Files: modules/hr/ui/Directory.tsx, modules/hr/ui/parts.tsx, modules/hr/ui/hr.css, modules/hr/tests/review-rows-205.test.ts,
+    modules/hr/tests/people-management-205.test.ts, apps/web/tests/e2e/people-205.spec.ts, apps/web/playwright.config.ts,
+    apps/web/playwright.auth.config.ts
   Depends: T9
 
 ## Verify

@@ -22,12 +22,19 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
 
 export const JOINED_DAYS = 30;
 
+export function reviewOf(p: DirectoryRow, today: string): "due" | "overdue" | null {
+  if (p.status === "left" || !p.probationEnds) return null;
+  if (p.probationEnds < today) return "overdue";
+  return p.probationEnds.slice(0, 7) === today.slice(0, 7) ? "due" : null;
+}
+
 export function statusChip(p: DirectoryRow, today: string): [string, string] {
   if (p.status === "joining") return ["agent", `Joining ${shortDate(p.joinedOn)}`];
   if (p.status === "left") return ["bad", `Left ${shortDate(p.leftOn)}`];
   const ends = p.probationEnds;
-  if (ends && ends < today) return ["bad", "Probation review overdue"];
-  if (ends && ends.slice(0, 7) === today.slice(0, 7)) return ["warn", `Probation ends on ${shortDate(ends)}`];
+  const review = reviewOf(p, today);
+  if (review === "overdue") return ["bad", "Probation review overdue"];
+  if (review === "due") return ["warn", `Probation ends on ${shortDate(ends)}`];
   const joined = p.joinedOn !== null && daysBetween(p.joinedOn, today) <= JOINED_DAYS;
   if (joined) return ["good", ends ? "Joined, probation" : `Joined ${shortDate(p.joinedOn)}`];
   return ends ? ["agent", "On probation"] : ["good", "Active"];

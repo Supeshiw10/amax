@@ -8,7 +8,7 @@ import { PeoplePage } from "../ui/PeoplePage";
 import { hrDatabase } from "./setup";
 
 const html = async (node: unknown) => (await import("react-dom/server")).renderToStaticMarkup((await node) as never);
-const rowsIn = (page: string) => (page.match(/<tr class="pinnable">/g) ?? []).length;
+const rowsIn = (page: string) => (page.match(/<tr class="pinnable[^"]*">/g) ?? []).length;
 
 describe.skipIf(!hasDb)("205 People management (Postgres)", () => {
   let db: Awaited<ReturnType<typeof hrDatabase>>;
