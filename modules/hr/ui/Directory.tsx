@@ -3,12 +3,12 @@ import { personPin } from "../pins";
 import type { DirectoryRow } from "../server/queries";
 import { avClass, countryName, statusChip, todayLabel } from "./parts";
 
-export function Directory({ rows, total, allHref }: { rows: DirectoryRow[]; total: number; allHref?: string }) {
+export function Directory({ rows, total, allHref, backHref }: { rows: DirectoryRow[]; total: number; allHref?: string; backHref?: string }) {
   return (
     <div className="card flush">
       <div className="card-head">
         <h2>People management</h2>
-        <div className="actions"><span className="muted" style={{ fontSize: 13 }}>{allHref ? `Latest ${rows.length} starts of ${total}` : `${total} people`}</span>{allHref && rows.length < total && <a className="btn" href={allHref}>See more</a>}</div>
+        <div className="actions"><span className="muted" style={{ fontSize: 13 }}>{allHref ? `Latest ${rows.length} starts of ${total}` : `All ${total} people · newest first`}</span>{allHref && rows.length < total && <a className="btn" href={allHref}>See more</a>}{backHref && <a className="btn" href={backHref}>Show latest 10</a>}</div>
       </div>
       <div className="scroll-x">
         <table className="tbl">

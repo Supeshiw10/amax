@@ -155,7 +155,8 @@ page itself: it all happens in the Ask amax chat panel on the right.
    each row keeps its pin.
    - A person just added appears at their start-date position as soon as they're confirmed.
    - **See more** opens the full list (`/hr/all`, and `/hr/e/<entity>/all` when filtered) until the separate People
-     management page exists.
+     management page exists. The full list keeps the same order, newest start date first, then name. Its header reads
+     "All N people · newest first", and **Show latest 10** goes back to `/hr` (or `/hr/e/<entity>`).
 
 **Statuses and highlight (area H; FR-4.1–4.7)**
 
@@ -346,6 +347,8 @@ Plan splits the tasks in this order:
   - The columns and row pins are unchanged.
   - A new person appears at their start-date position.
   - **See more** opens `/hr/all`, or `/hr/e/<entity>/all` when the list is filtered to an entity.
+  - From testing: the full list uses the same newest-first order, says "All N people · newest first", and has **Show
+    latest 10** back to `/hr` (or `/hr/e/<entity>`).
   Files: modules/hr/server/queries.ts, modules/hr/ui/Directory.tsx, modules/hr/ui/PeoplePage.tsx,
   modules/hr/tests/people-management-205.test.ts
   Depends: T4

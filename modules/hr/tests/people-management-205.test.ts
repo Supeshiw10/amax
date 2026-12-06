@@ -16,7 +16,7 @@ describe.skipIf(!hasDb)("205 People management (Postgres)", () => {
   beforeAll(async () => { db = await hrDatabase(); v = await db.as("sahan"); }, 60_000);
   afterAll(() => db?.t.drop());
 
-  it("AC10 the card lists the ten latest start dates, newest first, a new person at their place, and See more opens the full list", async () => {
+  it("AC10 the card lists the ten latest start dates, newest first, a new person at their place; See more opens the full list in the same order, with Show latest 10 back", async () => {
     const { rows, total } = await listDirectory(v, { limit: 10, latest: true });
     expect(rows).toHaveLength(10);
     expect(total).toBeGreaterThan(10);
@@ -32,6 +32,12 @@ describe.skipIf(!hasDb)("205 People management (Postgres)", () => {
     expect(page).toContain(`href="/hr/p/${employeeNo}"`);
     expect(page).toMatch(/<a class="btn" href="\/hr\/all">See more<\/a>/);
     expect(await html(PeoplePage({ params: { entity: "lk" }, viewer: v } as never))).toContain(`href="/hr/e/lk/all">See more</a>`);
-    expect(rowsIn(await html(PeoplePage({ params: { all: "all" }, viewer: v } as never)))).toBe(total + 1);
+    const full = await html(PeoplePage({ params: { all: "all" }, viewer: v } as never));
+    expect(rowsIn(full)).toBe(total + 1);
+    expect(full).toContain(`All ${total + 1} people · newest first`);
+    expect(full).toMatch(/<a class="btn" href="\/hr">Show latest 10<\/a>/);
+    const names = [...full.matchAll(/href="\/hr\/p\/([^"]+)"/g)].map((m) => m[1]).slice(0, 10);
+    expect(names).toEqual(after.map((r) => r.employeeNo));
+    expect(await html(PeoplePage({ params: { entity: "lk", all: "all" }, viewer: v } as never))).toContain(`href="/hr/e/lk">Show latest 10</a>`);
   });
 });
