@@ -124,7 +124,9 @@ export type CardField =
    * 124: tick any number; the value is the ticked values joined by commas. `of` names another checks field: only the
    * options ticked there are shown, and the field is hidden while none are. `empty` is said when there are no options.
    */
-  | { name: string; label: string; kind: "checks"; value?: string; options: { value: string; label: string; detail?: string }[]; of?: string; empty?: string };
+  | { name: string; label: string; kind: "checks"; value?: string; options: { value: string; label: string; detail?: string }[]; of?: string; empty?: string }
+  | { name: string; label: string; kind: "pick"; value?: string; options: { value: string; label: string; detail?: string }[]; free?: boolean; add?: string }
+  | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
 export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } } };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };

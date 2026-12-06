@@ -1,5 +1,6 @@
 import { monthName, monthRange, type CardField, type CardForm } from "@amax/core";
 import type { FieldCheck } from "@amax/chat";
+import { followDates, startDates } from "./form-dates";
 
 export type Values = Record<string, string>;
 
@@ -26,7 +27,7 @@ export const initialsOf = (text: string) => {
 };
 
 export const startValues = (form: CardForm, input: Record<string, unknown>): Values =>
-  Object.fromEntries(form.fields.map((f) => [f.name, String(input[f.name] ?? f.value ?? "")]));
+  startDates(form, Object.fromEntries(form.fields.map((f) => [f.name, String(input[f.name] ?? f.value ?? "")])));
 
 export const startTyped = (form: CardForm, values: Values) => new Set(form.fields
   .filter((f) => f.kind === "text" && f.follow && values[f.name] && values[f.name] !== initialsOf(values[f.follow] ?? ""))
@@ -37,7 +38,7 @@ export function withValue(form: CardForm, values: Values, typed: Set<string>, na
   for (const f of form.fields) {
     if (f.kind === "text" && f.follow === name && !typed.has(f.name)) next[f.name] = initialsOf(value);
   }
-  return next;
+  return followDates(form, next, name);
 }
 
 const fill = (label: string, values: Values) => label.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || "…");

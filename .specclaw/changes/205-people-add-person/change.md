@@ -183,7 +183,7 @@ Plan splits the tasks in this order:
 
 **1. Add person card, summary and Confirm (AC-1 to AC-8)**
 
-- [ ] `T1` — Typeahead and date fields for chat form cards (AC-2, AC-4, AC-5)
+- [x] `T1` — Typeahead and date fields for chat form cards (AC-2, AC-4, AC-5)
   - A `pick` kind: options with an optional detail ("Maya Fernando · Delivery manager"), matching anywhere in the name,
     filtered in the browser so there's no server or model call. It can allow free text and end with an "add" item
     ("+ Add new department") that asks "Did you mean …?" for a close existing name.
@@ -191,9 +191,11 @@ Plan splits the tasks in this order:
     changes, a typed date overrides them, and the value must be after the start.
   - Keyboard: Tab between fields, ↑ ↓ and Enter in the list, with listbox ARIA.
   - Shared, tested helpers: `addMonths` (31 Aug + 6 months = 28 Feb), the anywhere-match filter and the closeness check.
-  Files: packages/core/src/module.ts, packages/core/src/form-dates.ts, packages/core/tests/form-dates-205.test.ts,
-  apps/web/components/chat/FormPick.tsx, apps/web/components/chat/FormDate.tsx, apps/web/components/chat/CardForm.tsx,
-  apps/web/components/chat/form-values.ts, apps/web/tests/form-pick-205.test.ts
+  Files: packages/core/src/module.ts, packages/core/src/form-dates.ts, packages/core/src/form-match.ts,
+  apps/web/components/chat/FormPick.tsx, apps/web/components/chat/PickList.tsx, apps/web/components/chat/PickAsk.tsx,
+  apps/web/components/chat/pick-items.ts, apps/web/components/chat/FormDate.tsx, apps/web/components/chat/form-dates.ts,
+  apps/web/components/chat/CardForm.tsx, apps/web/components/chat/form-values.ts, packages/ui/src/styles/chat.css,
+  apps/web/tests/form-pick-205.test.ts, apps/web/tests/form-date-205.test.ts
 - [ ] `T2` — Summary step for form cards (AC-6)
   - A form with `review` makes its primary button ("Add Nimal Perera") show a summary of every answer instead of running
     the tool.
