@@ -341,7 +341,7 @@ Plan splits the tasks in this order:
 
 **3. People management list (AC-10)**
 
-- [ ] `T8` — Directory becomes People management (AC-10)
+- [x] `T8` — Directory becomes People management (AC-10)
   - The card is titled "People management" and shows the ten latest start dates, newest first, never more than ten.
   - The columns and row pins are unchanged.
   - A new person appears at their start-date position.

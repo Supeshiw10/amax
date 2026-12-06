@@ -7,12 +7,12 @@ export function Directory({ rows, total, allHref }: { rows: DirectoryRow[]; tota
   return (
     <div className="card flush">
       <div className="card-head">
-        <h2>Directory</h2>
-        <div className="actions"><span className="muted" style={{ fontSize: 13 }}>Showing {rows.length} of {total}</span>{allHref && rows.length < total && <a className="btn" href={allHref}>Show all</a>}</div>
+        <h2>People management</h2>
+        <div className="actions"><span className="muted" style={{ fontSize: 13 }}>{allHref ? `Latest ${rows.length} starts of ${total}` : `${total} people`}</span>{allHref && rows.length < total && <a className="btn" href={allHref}>See more</a>}</div>
       </div>
       <div className="scroll-x">
         <table className="tbl">
-          <caption className="sr">Directory</caption>
+          <caption className="sr">People management</caption>
           <thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Entity</th><th>Manager</th><th>Status</th><th>Today</th><th className="num"><span className="sr">Actions</span></th></tr></thead>
           <tbody>
             {rows.map((p) => {
