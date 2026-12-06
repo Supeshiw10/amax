@@ -377,9 +377,9 @@ async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversat
   const actionId = action.id;
   const key = keyOf(actionId);
   const by = viewer.userId;
-  const done = async (result: unknown) => {
-    await settleNow(db, viewer, conversationId, action, "confirmed", doneNote(action.title, result));
-    return { action, result };
+  const done = async (result: unknown, line?: string): Promise<Done> => {
+    await settleNow(db, viewer, conversationId, action, "confirmed", `${doneNote(action.title, result)}${line ? ` ${line}` : ""}`);
+    return { action, result, ...(line ? { line } : {}) };
   };
   const cancelled = async () => {
     await settleNow(db, viewer, conversationId, action, "cancelled", `(I cancelled "${action.title}".)`);
@@ -431,13 +431,24 @@ async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversat
   const run = raw.ok ? raw : { ...raw, error: scrub(raw.error, opts.secret) };
   if (run.writes > 1) throw await unknown("it made more than one change");
   if (run.ok) {
-    if (run.writes === 1 && run.nested === 0) return done(run.value);
+    if (run.writes === 1 && run.nested === 0) return done(run.value, await doneLineOf(registry, viewer, action.tool, input.value, run.value));
     throw await unknown(run.writes === 1 ? "part of it may not have finished" : "couldn't confirm what it changed");
   }
   return failedRun(db, viewer, conversationId, action, run, { done, cancelled, unknown });
 }
 
-type Endings = { done: (result: unknown) => Promise<{ action: PendingAction; result: unknown }>; cancelled: () => Promise<NotPendingError>; unknown: (why: string) => Promise<ActionFailedError> };
+// 205: what amax says once the write has committed, read after it. A read that fails is logged and left out: the write is done.
+async function doneLineOf(registry: Registry, viewer: Viewer, name: string, input: unknown, result: unknown) {
+  try {
+    return await registry.all.find((t) => t.name === name)?.doneLine?.(viewer as never, input as never, result);
+  } catch (e) {
+    logError(`chat.done ${name}`, e);
+    return undefined;
+  }
+}
+
+type Done = { action: PendingAction; result: unknown; line?: string };
+type Endings = { done: (result: unknown) => Promise<Done>; cancelled: () => Promise<NotPendingError>; unknown: (why: string) => Promise<ActionFailedError> };
 
 // 3. It threw. Fail closed (043 AC-3): a stored outcome decides first; a retry is offered only when the
 // declared service was reached once, wrote nothing nested, and its key holds no outcome; a refusal

@@ -230,14 +230,14 @@ Plan splits the tasks in this order:
   Files: modules/hr/server/add-person-card.ts, modules/hr/server/services.ts, modules/hr/mcp.ts, modules/hr/server/probation-on-add.ts,
   modules/hr/tests/add-person-205.test.ts
   Depends: T3
-- [ ] `T5` — amax's message after Confirm (AC-8 message)
+- [x] `T5` — amax's message after Confirm (AC-8 message)
   - A write tool may give a `doneLine` read after its write.
   - For add_person:
     - **Start today or earlier:** "Nimal Perera added. Headcount is now 187 (174 Sri Lanka, 13 Australia). Joiners
       this quarter: 6. On probation: 12. Engineering: 115. Joiners in December: 2." These come from `peopleStats`.
     - **Future start:** the joins-soon line.
-  Files: packages/core/src/module.ts, packages/chat/src/engine.ts, modules/hr/mcp.ts, modules/hr/server/stats.ts,
-  modules/hr/tests/add-person-done-205.test.ts
+  Files: packages/core/src/module.ts, packages/chat/src/engine.ts, apps/web/app/actions/chat.ts, modules/hr/mcp.ts,
+  modules/hr/server/add-person-done.ts, modules/hr/server/services.ts, modules/hr/tests/add-person-done-205.test.ts
   Depends: T4
 - [ ] `T6` — Opening the chat on People (AC-1)
   - HR's chat suggestions on `/hr`: Add a person, Whose probation ends this month?, Show this quarter's joiners, and Who

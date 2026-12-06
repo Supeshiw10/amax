@@ -63,8 +63,8 @@ export async function confirmChat(conversationId: string, actionId: string, as?:
     const fields = editsSchema.parse(edits);
     const viewer = await currentViewer();
     sameUser(viewer, as);
-    const { action, result } = await confirmAction(getDb()!, toolRegistry(), viewer, conversationId, actionId, { ...(typed === undefined ? {} : { answer: typed }), ...(fields ? { edits: fields } : {}) });
-    done = { title: summaryLine(action.input, action.title), result, receipt: action.look?.done };
+    const { action, result, line } = await confirmAction(getDb()!, toolRegistry(), viewer, conversationId, actionId, { ...(typed === undefined ? {} : { answer: typed }), ...(fields ? { edits: fields } : {}) });
+    done = { title: summaryLine(action.input, action.title), result, receipt: line ?? action.look?.done };
   } catch (e) {
     return outcomeOf(e);
   }

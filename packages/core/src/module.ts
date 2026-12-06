@@ -173,6 +173,8 @@ export type McpToolDef = {
    * lines read from the stored record. Without it, the card shows the description and the raw input.
    */
   card?: (viewer: never, input: never) => Promise<ToolCard>;
+  /** 205: what amax says once a confirmed write has run, read after it (the figures it changed); in place of the card's receipt. */
+  doneLine?: (viewer: never, input: never, result: unknown) => Promise<string | undefined>;
   /** How a pin on this read tool names what it shows (059); the registry checks it at startup. */
   pin?: PinSpec;
 };

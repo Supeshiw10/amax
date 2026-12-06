@@ -83,7 +83,7 @@ export const addPerson = defineService({
       values (${ctx.tenantId}, ${p.id}, ${e.id}, ${input.department}, ${input.grade ?? null}, ${manager?.id ?? null}, ${input.contract}, ${input.fte}, ${joinedOn}, ${e.base_currency}, ${input.baseSalary ?? null})`);
     if (input.onProbation === "yes") await openProbation(tx, ctx.tenantId, p.id as string, input.probationEndsOn!);
     const payload: PersonJoined = { personId: p.id as string, userId: (p.user_id as string | null) ?? null, legalEntityId: e.id as string, department: input.department, joinedOn, status };
-    return { result: { id: p.id as string, employeeNo: no, status }, resourceId: p.id as string, after: { employeeNo: no, ...input, ...(input.onProbation === "yes" ? {} : { probationEndsOn: undefined }), joinedOn, newDepartment, linkedUserId: (p.user_id as string | null) ?? null }, events: [{ name: EVENTS.personJoined, payload }] };
+    return { result: { id: p.id as string, employeeNo: no, status, joinedOn }, resourceId: p.id as string, after: { employeeNo: no, ...input, ...(input.onProbation === "yes" ? {} : { probationEndsOn: undefined }), joinedOn, newDepartment, linkedUserId: (p.user_id as string | null) ?? null }, events: [{ name: EVENTS.personJoined, payload }] };
   },
 });
 
