@@ -15,7 +15,7 @@ function Marked({ label, query }: { label: string; query: string }) {
 export const optionId = (id: string, index: number) => `${id}-o${index}`;
 
 export function PickList({ id, items, active, query, onPick }: Props) {
-  useEffect(() => document.getElementById(optionId(id, active))?.scrollIntoView({ block: "nearest" }), [id, active]);
+  useEffect(() => { document.getElementById(optionId(id, active))?.scrollIntoView({ block: "nearest" }); }, [id, active]);
   return (
     <ul className="cf-pick-list" role="listbox" id={id}>
       {items.map((item, i) => (
