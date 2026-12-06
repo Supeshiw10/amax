@@ -60,6 +60,8 @@ page itself: it all happens in the Ask amax chat panel on the right.
      picked), Reporting manager and Working region. Under **More details** it has **Company email (optional)**, with the
      hint "Links their amax sign-in. You can add it later." (Q14).
    - Filling and checking the card makes no model call. A test counts the gateway calls while the card is edited.
+   - Once a person is added, or the card is cancelled, an **Add another person** button under amax's message opens a new
+     empty card the same way, with no model call.
 2. **AC-2** Role, Department and Reporting manager suggest matches as the user types, matching anywhere in the name.
    Typing "cul" suggests "People and Culture".
    - Focusing one while it is empty shows its whole list, which scrolls; typing narrows it.
@@ -270,7 +272,10 @@ Plan splits the tasks in this order:
   - B1: the same-name warning was a grey note below the card that went away whenever another field had a problem. A
     tool's `warn` hook now returns a field warning on every check, shown in amber under that field and above Confirm on
     the summary card, with the existing person's role and department. A name in the opening sentence warns at once.
-  Files: packages/chat/src/field-check.ts, packages/chat/src/engine.ts, modules/hr/server/add-person-options.ts,
+  - Add another person: a card's look may name `again` (a label, a tool and a prompt). Its receipt, done or cancelled,
+    shows that button, which opens the tool's card through the same no-model path as the chip.
+  Files: apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/ConfirmCard.tsx,
+  modules/hr/server/add-person-card.ts, apps/web/tests/add-another-205.test.ts, packages/chat/src/field-check.ts, packages/chat/src/engine.ts, modules/hr/server/add-person-options.ts,
   modules/hr/mcp.ts, apps/web/components/chat/form-values.ts, apps/web/components/chat/FormConfirm.tsx,
   apps/web/components/chat/FormReview.tsx, packages/ui/src/styles/chat.css, apps/web/tests/form-warn-205.test.ts, modules/hr/chat-suggestions.ts, modules/hr/server/add-person-card.ts, packages/core/src/module.ts,
   apps/web/components/chat/pick-items.ts, apps/web/components/chat/PickList.tsx, apps/web/components/chat/CardForm.tsx,

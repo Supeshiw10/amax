@@ -52,7 +52,7 @@ export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<T
   ];
   return {
     title: a.name ? `Add ${a.name}` : "Add person", lines: [],
-    look: { kind: "Add to HR", confirm: "Confirm", done: `Added ${a.name ?? "them"} to HR`,
+    look: { kind: "Add to HR", confirm: "Confirm", done: `Added ${a.name ?? "them"} to HR`, again: { label: "Add another person", tool: "add_person", prompt: "Add another person" },
       ...(a.forProject && a.name ? { next: { label: `Add ${a.name} to ${a.forProject}`, prompt: `Add ${a.name} to ${a.forProject}` } } : {}) },
     form: {
       fields, required: REQUIRED, optional: { label: "More details", fields: ["workEmail"] },

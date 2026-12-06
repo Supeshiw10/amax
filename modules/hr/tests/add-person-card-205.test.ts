@@ -19,6 +19,7 @@ describe.skipIf(!hasDb)("205 the Add person card (Postgres)", () => {
   it("AC1 one card holds every field, in order, with a summary step before anything is saved", () => {
     expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Company email (optional)"]);
     expect(card.form!.review?.title).toBe("Add {name}?");
+    expect(card.look?.again).toEqual({ label: "Add another person", tool: "add_person", prompt: "Add another person" });
     expect(card.form!.required).toEqual(["name", "title", "department", "joinedOn", "onProbation", "probationEndsOn", "managerEmployeeNo", "entity"]);
   });
 
