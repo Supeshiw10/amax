@@ -7,7 +7,7 @@ import { applyViewAs, installAuthorizer, setGrants, setViewerScopeResolvers, vie
 import { authFixtures } from "@amax/auth/fixtures";
 import { configureAi } from "@amax/ai";
 import { fakeProvider } from "@amax/ai/fake";
-import { CARD_OPENED, checkCardEdits, openCard } from "@amax/chat";
+import { answerChip, CARD_OPENED, checkCardEdits, openCard } from "@amax/chat";
 import { createRegistry, type Registry } from "@amax/mcp";
 import { loadFixtures, lumen } from "@amax/testing";
 import hr from "@amax/hr/module";
@@ -40,9 +40,9 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
     const chips = (await pageInfo([hr], registry, maya, "/hr"))!.suggestions;
     expect(chips).toEqual([
       { label: "Add a person", prompt: "Add a person", card: "add_person" },
-      { label: "Whose probation ends this month?", prompt: "Whose probation ends this month?", send: true },
-      { label: "Show this quarter's joiners", prompt: "Show this quarter's joiners", send: true },
-      { label: "Who reports to me?", prompt: "Who reports to me?", send: true },
+      { label: "Whose probation ends this month?", prompt: "Whose probation ends this month?", answer: { tool: "people_lists", args: { list: "probation_due" } } },
+      { label: "Show this quarter's joiners", prompt: "Show this quarter's joiners", answer: { tool: "people_lists", args: { list: "quarter_joiners" } } },
+      { label: "Who reports to me?", prompt: "Who reports to me?", answer: { tool: "people_lists", args: { list: "my_reports" } } },
     ]);
     const pm = applyViewAs(maya, "PM");
     expect((await pageInfo([hr], registry, pm, "/hr"))!.suggestions.map((s) => s.label)).not.toContain("Add a person");
@@ -55,6 +55,18 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
     expect(await check({ name: "N" })).toMatchObject({ field: "name", message: "Enter their full name" });
     expect(await check({ name: "Nimal Perera", onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).toMatchObject({ field: "probationEndsOn" });
     expect(await check({ name: "nimal silva", onProbation: "yes" })).toMatchObject({ field: "probationEndsOn", warn: { field: "name", message: expect.stringMatching(/^Nimal Silva is already in People \(Tech lead, /) } });
+    expect(calls).toBe(0);
+  });
+
+  it("AC1 the three question chips answer from the records with zero model calls, and the answer joins the conversation", async () => {
+    const asked = (await pageInfo([hr], registry, maya, "/hr"))!.suggestions.filter((s) => s.answer);
+    expect(asked).toHaveLength(3);
+    let conversationId: string | undefined;
+    for (const chip of asked) {
+      const r = await answerChip(app, registry, maya, { conversationId, tool: chip.answer!.tool, args: chip.answer!.args, text: chip.prompt });
+      conversationId = r.conversationId;
+      expect(r.reply).toMatch(/due this month|joined this quarter|to you/);
+    }
     expect(calls).toBe(0);
   });
 });

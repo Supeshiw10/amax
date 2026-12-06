@@ -122,6 +122,19 @@ export const openCard = (db: Db, registry: Registry, viewer: Viewer, opts: { con
     return { conversationId: convo.id, reply: CARD_OPENED, pending: [p.action] };
   });
 
+export type Answered = { conversationId: string; reply: string };
+export const answerChip = (db: Db, registry: Registry, viewer: Viewer, opts: { conversationId?: string; tool: string; args: Record<string, string>; text: string }): Promise<Answered> =>
+  withTrace(traceFor(viewer), async () => {
+    const t = registry.toolsFor(viewer).find((x) => x.name === opts.tool && x.scope === "read");
+    if (!t) throw new ToolError(`${opts.tool} can't answer here`, "forbidden");
+    const reply = (await registry.call(viewer, t.name, opts.args, { source: "chat" }) as { reply?: unknown } | null)?.reply;
+    if (typeof reply !== "string") throw new Error(`${opts.tool} gave no reply to show`);
+    const convo = await load(db, viewer, opts.conversationId);
+    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
+      pending: [], title: titleFrom(opts.text), pins: [] });
+    return { conversationId: convo.id, reply };
+  });
+
 // Each extracted value that appears in the user's words gets its field's colour (AC-3).
 export function highlightsFor(text: string, pending: PendingAction[]): Highlight[] {
   const out: Highlight[] = [];

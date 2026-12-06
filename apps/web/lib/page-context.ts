@@ -5,7 +5,7 @@ import { routeIn } from "./registry";
 
 // 070 amendment 4: where the person is, as chat sees it. The path is matched against installed routes on the
 // server; the page is context for the model, never permission (every tool keeps its own checks).
-export type PageSuggestion = { label: string; prompt: string; send?: boolean; card?: string };
+export type PageSuggestion = { label: string; prompt: string; send?: boolean; card?: string; answer?: { tool: string; args: Record<string, string> } };
 export type PageInfo = { module: string; page: string; label: string; params: Record<string, string>; suggestions: PageSuggestion[] };
 
 const MAX_SUGGESTIONS = 3;
@@ -34,7 +34,7 @@ async function forPins(mods: ModuleManifest[], viewer: Viewer, pins: PinnedArgs[
   return all.flat().filter((s) => tools.has(s.tool)).map(({ label, prompt }) => ({ label, prompt }));
 }
 
-const asPage = (s: ChatSuggestion): PageSuggestion => ({ label: s.label, prompt: s.prompt, ...(s.send ? { send: true } : {}), ...(s.card ? { card: s.tool } : {}) });
+const asPage = (s: ChatSuggestion): PageSuggestion => ({ label: s.label, prompt: s.prompt, ...(s.send ? { send: true } : {}), ...(s.card ? { card: s.tool } : {}), ...(s.answer ? { answer: { tool: s.tool, args: s.answer } } : {}) });
 
 export type PinnedArgs = { tool: string; args: Record<string, unknown> };
 

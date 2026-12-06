@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { announce, Mascot, openChat as toChat, PinButton, type PinRef } from "@amax/ui";
 import type { Answers, Conversation, ConversationSummary, Edits, FileRef, Highlight, PendingAction } from "@amax/chat";
 import { FileCard } from "./FileCard";
-import { cancelChat, changeChat, checkCardField, confirmChat, openCardChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
+import { answerChat, cancelChat, changeChat, checkCardField, confirmChat, openCardChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
 import type { PageInfo } from "../../lib/page-context";
 import { inApp } from "../../lib/in-app";
 import { pinKey, withFresh, type Pin } from "@amax/chat/pins";
@@ -331,17 +331,20 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     announce("amax asked what you would like to do");
   }
 
-  async function openTool(tool: string, message: string) {
+  async function direct(message: string, call: () => Promise<{ ok: true; conversationId: string; reply: string; pending?: PendingAction[] } | { ok: false; error: string }>) {
     if (busy) return;
     setHistory(null);
     setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
-    const r = await whileBusy(setBusy, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
+    const r = await whileBusy(setBusy, call);
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
-    fields.current = r.pending.flatMap((p) => p.fields);
-    setLog((l) => grouped([...l, { kind: "amax", text: r.reply, tools: [], fresh: true }, ...r.pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
-    announce("amax opened a card for you to fill in");
+    const pending = r.pending ?? [];
+    fields.current = pending.flatMap((p) => p.fields);
+    setLog((l) => grouped([...l, { kind: "amax", text: r.reply, tools: [], fresh: true }, ...pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
+    announce(pending.length ? "amax opened a card for you to fill in" : "amax replied");
   }
+  const openTool = (tool: string, message: string) => direct(message, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
+  const answerTool = (tool: string, args: Record<string, string>, message: string) => direct(message, () => answerChat({ conversationId: convo.current, tool, args, text: message, as: userId }));
 
   latest.current = { send, take, openTool, pins, signedIn };
   const [deciding, setDeciding] = useState(false);
@@ -465,7 +468,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
           <span key={pinKey(p)} className={p.unavailable ? "pinchip muted" : "pinchip"}><span>{p.label}</span><button type="button" aria-label={`Remove ${p.label} from chat`} onClick={() => setPins((x) => x.filter((y) => pinKey(y) !== pinKey(p)))}>×</button></span>
         ))}
       </div>
-      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
+      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
       <form className="c-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {/* Enter sends; Shift+Enter starts a new line. */}
         <textarea ref={input} rows={1} value={text} onChange={(e) => { filled.current = null; setText(e.target.value); }}

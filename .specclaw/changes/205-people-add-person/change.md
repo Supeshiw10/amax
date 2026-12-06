@@ -53,7 +53,17 @@ page itself: it all happens in the Ask amax chat panel on the right.
 1. **AC-1** The People page itself never holds the chat, the suggestions or the card; it keeps its layout.
    - On `/hr`, **Ask amax** in the top bar opens the chat panel on the right. Before anything is typed, it shows four
      suggestion chips: "Add a person", "Whose probation ends this month?", "Show this quarter's joiners" and "Who reports
-     to me?". Picking a chip sends that prompt.
+     to me?".
+   - The three question chips answer straight from the records, with no model call (amendment, T12); a typed question
+     still goes to the model. Each answer is a short line and a list, and each name links to `/hr/p/<employeeNo>`:
+     - **Whose probation ends this month?** Open probations ending this month: name, role, department, end date.
+       None: "No probation reviews are due this month."
+     - **Show this quarter's joiners** People who joined this quarter, newest first: name, role, department, start
+       date; then anyone with a future start under "Joining soon". None: "Nobody has joined this quarter yet."
+     - **Who reports to me?** People whose reporting manager is the signed-in person: name, role, department. None:
+       "Nobody reports to you yet."
+     - They read with `hr:read` through the same reads as the page, so their counts match the On probation and Joiners
+       cards.
    - The **Add a person** chip and the page's yellow **Add person** button both show one Add person card in the chat.
      Both appear only for viewers with `hr:person:create`.
    - The card holds Name, Role, Department, Start date, Contract type, Probation end date (only when Probation is
@@ -298,6 +308,18 @@ Plan splits the tasks in this order:
   apps/web/components/chat/pick-items.ts, apps/web/components/chat/PickList.tsx, apps/web/components/chat/CardForm.tsx,
   apps/web/tests/form-pick-205.test.ts, apps/web/tests/hr-open-card-205.test.ts,
   modules/hr/tests/add-person-card-205.test.ts, .specclaw/mock/index.html
+  Depends: T6
+
+- [x] `T12` — Question chips answer from the records (AC-1 amendment)
+  - Beyond the PFR, at the developer's direction (7 Dec 2026): the three question chips answer with no model call, which
+    saves AI cost on the questions people ask most and works without an API key. Typed questions still use the model.
+  - A new read tool, `people_lists` (`probation_due`, `quarter_joiners`, `my_reports`), returns a reply with links and
+    the people, so MCP clients get the same lists. A chip may name a read tool and its `answer` arguments; chat calls
+    the tool and shows its reply, and the reply joins the conversation. Chat markdown renders in-app links.
+  Files: modules/hr/server/people-lists.ts, modules/hr/server/people-list-reply.ts, modules/hr/mcp.ts,
+  modules/hr/chat-suggestions.ts, packages/core/src/module.ts, packages/chat/src/engine.ts, packages/chat/src/index.ts,
+  apps/web/app/actions/chat.ts, apps/web/lib/page-context.ts, apps/web/components/chat/Chat.tsx,
+  apps/web/components/chat/Markdown.tsx, modules/hr/tests/people-lists-205.test.ts, apps/web/tests/hr-open-card-205.test.ts
   Depends: T6
 
 **2. Figures update (AC-9)**

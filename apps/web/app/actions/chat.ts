@@ -5,7 +5,7 @@ import { z } from "zod";
 import { AiDisabledError, aiConfigured } from "@amax/ai";
 import { logError } from "@amax/core/server";
 import { currentViewer, ScopeError } from "@amax/auth";
-import { askFirst, cancelAction, openCard, type OpenedCard, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
+import { answerChip, askFirst, cancelAction, openCard, type Answered, type OpenedCard, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
 import { getSuggestion } from "@amax/agents/server";
 import { summaryLine } from "@amax/chat/addall";
 import { myChatUsage } from "../../lib/chat-usage";
@@ -46,6 +46,20 @@ export async function openCardChat(input: z.input<typeof cardAsk>): Promise<({ o
     return { ok: true, ...(await openCard(getDb()!, toolRegistry(), viewer, ask)) };
   } catch (e) {
     const id = logError("chat.card", e);
+    return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
+  }
+}
+
+const chipAsk = z.object({ conversationId: z.string().uuid().optional(), tool: z.string().max(80), args: z.record(z.string().max(40), z.string().max(80)), text: z.string().max(200), as: z.string().optional() });
+
+export async function answerChat(input: z.input<typeof chipAsk>): Promise<({ ok: true } & Answered) | { ok: false; error: string }> {
+  try {
+    const ask = chipAsk.parse(input);
+    const viewer = await currentViewer();
+    sameUser(viewer, ask.as);
+    return { ok: true, ...(await answerChip(getDb()!, toolRegistry(), viewer, ask)) };
+  } catch (e) {
+    const id = logError("chat.answer", e);
     return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
   }
 }
