@@ -4259,6 +4259,267 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   <p class="lede">111: no screen change. HR works out each entity's today one way, in the database, for its writes and reads alike.</p>
 </section>
 
+<!-- ================= 205 People: Add person through chat (five steps) ================= -->
+<section data-change="205-people-add-person" id="205-people-add-person" data-roles="admin hr" data-title="People: Add person" data-nav="no" data-icon="user" data-parent="001-amax-foundation-people">
+  <style>
+    [id="205-people-add-person"] .s-step{margin:0 0 40px;padding-top:8px;border-top:2px dashed var(--line)}
+    [id="205-people-add-person"] .s-step>h2{font-size:18px;margin:14px 0 4px}
+    [id="205-people-add-person"] .s-step>.s-why{font-size:13px;margin:0 0 14px}
+    [id="205-people-add-person"] .s-frame{border:1px solid var(--line);border-radius:24px;padding:16px;background:var(--bg,transparent)}
+    [id="205-people-add-person"] .s-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    [id="205-people-add-person"] .s-search{flex:1;max-width:360px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+    [id="205-people-add-person"] .s-ask{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600}
+    [id="205-people-add-person"] .s-ask.on{outline:3px solid var(--violet,#7B61FF);outline-offset:2px}
+    [id="205-people-add-person"] .s-split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+    [id="205-people-add-person"] .s-behind{opacity:.45;pointer-events:none}
+    [id="205-people-add-person"] .s-panel{border-radius:28px;background:var(--frame);box-shadow:0 20px 60px -24px rgba(40,30,110,.35),0 0 0 1px var(--line);padding:14px;font-size:13px}
+    [id="205-people-add-person"] .s-phead{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    [id="205-people-add-person"] .s-phead b{flex:1}
+    [id="205-people-add-person"] .s-in{margin-top:12px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+    [id="205-people-add-person"] .s-chips{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    [id="205-people-add-person"] .s-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sunken)}
+    [id="205-people-add-person"] .s-chip.on{outline:3px solid var(--violet,#7B61FF);outline-offset:1px}
+    [id="205-people-add-person"] .s-me{margin:0 0 10px auto;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--violet-soft);width:fit-content}
+    [id="205-people-add-person"] .s-bot{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--sunken)}
+    [id="205-people-add-person"] .s-card{border:1px solid var(--line);border-radius:16px;padding:12px}
+    [id="205-people-add-person"] .s-card h3{font-size:14px;margin:0 0 10px}
+    [id="205-people-add-person"] .s-f{margin:0 0 10px}
+    [id="205-people-add-person"] .s-f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+    [id="205-people-add-person"] .s-box{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+    [id="205-people-add-person"] .s-list{display:block;border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden}
+    [id="205-people-add-person"] .s-list span{display:block;padding:6px 10px}
+    [id="205-people-add-person"] .s-list .hi{background:var(--violet-soft)}
+    [id="205-people-add-person"] .s-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+    [id="205-people-add-person"] .s-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    [id="205-people-add-person"] .s-pill.on{background:var(--violet-soft);border-color:var(--violet,#7B61FF);font-weight:600}
+    [id="205-people-add-person"] .s-warn{display:block;font-size:12px;margin-top:3px}
+    [id="205-people-add-person"] .s-sum{width:100%;border-collapse:collapse;margin-bottom:12px}
+    [id="205-people-add-person"] .s-sum th{text-align:left;font-weight:500;color:var(--muted);padding:5px 8px 5px 0;width:42%;vertical-align:top}
+    [id="205-people-add-person"] .s-sum td{padding:5px 0;font-weight:600}
+    [id="205-people-add-person"] .s-sum tr+tr th,[id="205-people-add-person"] .s-sum tr+tr td{border-top:1px solid var(--line)}
+    [id="205-people-add-person"] .s-btns{display:flex;flex-wrap:wrap;gap:8px}
+    [id="205-people-add-person"] .r-due{background:rgba(245,158,11,.16)}
+    [id="205-people-add-person"] .r-over{background:rgba(239,68,68,.14)}
+    [id="205-people-add-person"] .r-new{box-shadow:inset 4px 0 0 var(--violet,#7B61FF)}
+    [id="205-people-add-person"] .s-flag{font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap}
+    [id="205-people-add-person"] .s-up{font-size:12px;font-weight:600;color:#15803d;margin-left:6px}
+    @media (max-width:980px){[id="205-people-add-person"] .s-split{grid-template-columns:1fr}}
+  </style>
+
+  <h1>People: Add person through chat</h1>
+  <p class="lede">205: the flow in five screens. The People page keeps its layout; adding a person happens in the Ask amax chat: card, then summary, then Confirm. Nothing is saved before Confirm. Fictional data.</p>
+
+  <!-- ===== Step 1 ===== -->
+  <div class="s-step">
+    <h2>Step 1 · The People page</h2>
+    <p class="s-why muted">The page as it is today, with Directory renamed People management (the ten latest joiners). No chat, no card on the page.</p>
+    <div class="s-frame">
+      <div class="s-top"><span class="s-search">Search projects, people, anything</span><span class="s-ask">Ask amax</span></div>
+      <div class="row head">
+        <div><h1>People</h1><p class="lede">186 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div>
+        <div class="actions"><select class="select" aria-label="Entity"><option>All entities</option><option>Sri Lanka</option><option>Australia</option></select><button class="btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add person</button></div>
+      </div>
+      <div class="tickets four">
+        <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-people"/></svg><div class="p">173 Sri Lanka, 13 Australia</div></div>
+        <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-briefcase"/></svg><div class="p">5 joined, 0 left</div></div>
+        <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-calendar"/></svg><div class="p">3 reviews due this month</div></div>
+        <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-payslip"/></svg><div class="p">Agent sent reminders</div></div>
+      </div>
+      <div class="cols even" style="margin-bottom:28px">
+        <div class="card">
+          <div class="card-head"><h2>People by department</h2><span class="muted" style="font-size:13px">186 people</span></div>
+          <svg class="chart viz" data-kind="hbars" data-labels="Engineering,Quality,Delivery,Sales,People and Culture,Finance,IT,Leadership" data-values="114,24,14,9,8,6,6,5" data-colors="#7B61FF" viewBox="0 0 520 230" role="img" aria-label="People by department"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Joiners and leavers</h2><span class="up">44 joined, 14 left: net +30 this year</span></div>
+          <svg class="chart viz" data-kind="gbars" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" data-series="Joiners|#2FCB8C|5,4,5,4,4,4,6,4,3,2,2,1;Leavers|#F48B9B|2,1,3,1,2,1,2,1,1,0,0,0" data-max="8" data-step="2" viewBox="0 0 520 210" role="img" aria-label="Joiners and leavers per month"></svg>
+          <div class="legend"><span><i style="width:12px;height:12px;border-radius:4px;background:#2FCB8C"></i>Joiners</span><span><i style="width:12px;height:12px;border-radius:4px;background:#F48B9B"></i>Leavers</span></div>
+        </div>
+      </div>
+      <div class="card flush">
+        <div class="card-head"><h2>People management</h2><div class="actions"><span class="muted" style="font-size:13px">10 latest joiners</span><button class="btn">See more</button></div></div>
+        <div class="scroll-x"><table class="tbl">
+          <thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Entity</th><th>Manager</th><th>Status</th><th>Today</th></tr></thead>
+          <tbody>
+          <tr><td><span class="who"><span class="av sm a2">SJ</span>Sachini Jayasuriya</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">OB</span>Oliver Bennett</span></td><td>Account manager</td><td>Sales</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Joined Nov 17</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">DW</span>Dinesh Wickrama</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined Nov 10</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">RH</span>Ruwan Herath</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a4">KS</span>Kavindi Senanayake</span></td><td>Business analyst</td><td>Delivery</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">MR</span>Mohamed Rifkhan</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">CW</span>Chloe Walker</span></td><td>Delivery coordinator</td><td>Delivery</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr class="r-due"><td><span class="who"><span class="av sm a2">TW</span>Tharushi Wijesinghe</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip warn">Probation ends on Dec 20</span><span class="s-flag">⚠ Review due</span></td><td class="muted">Working</td></tr>
+          <tr class="r-over"><td><span class="who"><span class="av sm a4">IG</span>Ishara Gunawardena</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip bad">Probation review overdue</span><span class="s-flag">⚠ Review overdue</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">PK</span>Pradeep Kumara</span></td><td>DevOps engineer</td><td>IT</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 2 ===== -->
+  <div class="s-step">
+    <h2>Step 2 · Ask amax opens the chat with suggestions</h2>
+    <p class="s-why muted">Clicking <b>Ask amax</b> in the top bar opens the chat panel on the right. It shows only the suggestion chips. "Add a person" appears only for people who may add people (HR, Admin).</p>
+    <div class="s-frame">
+      <div class="s-top"><span class="s-search">Search projects, people, anything</span><span class="s-ask on">Ask amax</span></div>
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 2">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-chips">
+            <span class="s-chip">Add a person</span>
+            <span class="s-chip">Whose probation ends this month?</span>
+            <span class="s-chip">Show this quarter's joiners</span>
+            <span class="s-chip">Who reports to Maya?</span>
+          </div>
+          <div class="s-in">Type, or tap amax and talk</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 3 ===== -->
+  <div class="s-step">
+    <h2>Step 3 · The Add person card in the chat</h2>
+    <p class="s-why muted">Clicking the <b>Add a person</b> chip, or the yellow <b>Add person</b> button on the page, shows one card with every field. Each error appears under its own field. <b>Add Nimal Perera</b> stays disabled until every required field is valid, and it does not save: it goes to the summary (Step 4).</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 3">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-me">Add a person</div>
+          <div class="s-card">
+            <h3>Add person</h3>
+            <div class="s-f"><span>Name</span><span class="s-box">Nimal Perera</span><span class="s-warn">⚠ Nimal Silva is already in People. Check this is someone new.</span></div>
+            <div class="s-f"><span>Role</span><span class="s-box">QA eng▏</span>
+              <span class="s-list"><span class="hi"><b>QA eng</b>ineer</span><span>Senior <b>QA eng</b>ineer</span></span></div>
+            <div class="s-f"><span>Department</span><span class="s-box">Engineering</span>
+              <span class="s-list"><span class="hi"><b>Engineering</b></span><span>+ Add new department</span></span></div>
+            <div class="s-f"><span>Start date</span><span class="s-box">6 Dec 2026</span>
+              <span class="s-pills"><span class="s-pill on">Today</span><span class="s-pill">Next Monday</span><span class="s-pill">1st of next month</span></span></div>
+            <div class="s-f"><span>Contract type</span><span class="s-pills"><span class="s-pill">Permanent</span><span class="s-pill on">Probation</span></span></div>
+            <div class="s-f"><span>Probation end date</span><span class="s-box">6 Jun 2027</span>
+              <span class="s-pills"><span class="s-pill">3 months</span><span class="s-pill on">6 months</span><span class="s-pill">1 year</span></span></div>
+            <div class="s-f"><span>Reporting manager</span><span class="s-box">may▏</span>
+              <span class="s-list"><span class="hi"><b>Maya</b> Fernando · Delivery manager</span><span>Ra<b>may</b>a Silva · QA engineer</span></span></div>
+            <div class="s-f"><span>Working region</span><span class="s-pills"><span class="s-pill on">Sri Lanka</span><span class="s-pill">Australia</span></span></div>
+            <div class="s-btns"><span class="btn primary">Add Nimal Perera</span><span class="btn">Cancel</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 4 ===== -->
+  <div class="s-step">
+    <h2>Step 4 · The summary card</h2>
+    <p class="s-why muted">Clicking <b>Add Nimal Perera</b> shows every answer in a summary card. <b>Edit</b> goes back to the filled card (Step 3). <b>Cancel</b> adds nobody and changes no figure. Only <b>Confirm</b> creates the person.</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 4">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-bot">Check the details before I add Nimal Perera.</div>
+          <div class="s-card">
+            <h3>Add Nimal Perera?</h3>
+            <table class="s-sum">
+              <tr><th>Name</th><td>Nimal Perera</td></tr>
+              <tr><th>Role</th><td>QA engineer</td></tr>
+              <tr><th>Department</th><td>Engineering</td></tr>
+              <tr><th>Start date</th><td>6 Dec 2026 (today)</td></tr>
+              <tr><th>Contract type</th><td>Probation</td></tr>
+              <tr><th>Probation end date</th><td>6 Jun 2027 (6 months)</td></tr>
+              <tr><th>Reporting manager</th><td>Maya Fernando · Delivery manager</td></tr>
+              <tr><th>Working region</th><td>Sri Lanka</td></tr>
+            </table>
+            <div class="s-btns"><span class="btn">Edit</span><span class="btn">Cancel</span><span class="btn primary">Confirm</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 5 ===== -->
+  <div class="s-step">
+    <h2>Step 5 · After Confirm: amax says what changed, and the page updates</h2>
+    <p class="s-why muted">amax lists every figure that changed. Without a reload, the page's cards, charts and list show the new numbers, and Nimal Perera is at the top of People management. Leaver figures don't change.</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div>
+          <div class="row head">
+            <div><h1>People</h1><p class="lede">187 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div>
+            <div class="actions"><select class="select" aria-label="Entity"><option>All entities</option><option>Sri Lanka</option><option>Australia</option></select><button class="btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add person</button></div>
+          </div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">187</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-people"/></svg><div class="p">174 Sri Lanka, 13 Australia</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">6 / 0</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-briefcase"/></svg><div class="p">6 joined, 0 left</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">12</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-calendar"/></svg><div class="p">3 reviews due this month</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-payslip"/></svg><div class="p">Agent sent reminders</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 5">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-me">Confirm</div>
+          <div class="s-bot"><b>Nimal Perera added.</b> Headcount is now 187 (174 Sri Lanka, 13 Australia). Joiners this quarter: 6. On probation: 12. Engineering: 115. Joiners in December: 2.</div>
+        </aside>
+      </div>
+      <div class="cols even" style="margin:20px 0 28px">
+        <div class="card">
+          <div class="card-head"><h2>People by department</h2><span class="muted" style="font-size:13px">187 people</span></div>
+          <svg class="chart viz" data-kind="hbars" data-labels="Engineering,Quality,Delivery,Sales,People and Culture,Finance,IT,Leadership" data-values="115,24,14,9,8,6,6,5" data-colors="#7B61FF" viewBox="0 0 520 230" role="img" aria-label="People by department, Engineering now 115"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Joiners and leavers</h2><span class="up">45 joined, 14 left: net +31 this year</span></div>
+          <svg class="chart viz" data-kind="gbars" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" data-series="Joiners|#2FCB8C|5,4,5,4,4,4,6,4,3,2,2,2;Leavers|#F48B9B|2,1,3,1,2,1,2,1,1,0,0,0" data-max="8" data-step="2" viewBox="0 0 520 210" role="img" aria-label="Joiners and leavers per month, December joiners now 2"></svg>
+          <div class="legend"><span><i style="width:12px;height:12px;border-radius:4px;background:#2FCB8C"></i>Joiners</span><span><i style="width:12px;height:12px;border-radius:4px;background:#F48B9B"></i>Leavers</span></div>
+        </div>
+      </div>
+      <div class="card flush">
+        <div class="card-head"><h2>People management</h2><div class="actions"><span class="muted" style="font-size:13px">10 latest joiners</span><button class="btn">See more</button></div></div>
+        <div class="scroll-x"><table class="tbl">
+          <thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Entity</th><th>Manager</th><th>Status</th><th>Today</th></tr></thead>
+          <tbody>
+          <tr class="r-new"><td><span class="who"><span class="av sm a3">NP</span>Nimal Perera</span><span class="s-up">New</span></td><td>QA engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">SJ</span>Sachini Jayasuriya</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">OB</span>Oliver Bennett</span></td><td>Account manager</td><td>Sales</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Joined Nov 17</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">DW</span>Dinesh Wickrama</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined Nov 10</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">RH</span>Ruwan Herath</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a4">KS</span>Kavindi Senanayake</span></td><td>Business analyst</td><td>Delivery</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">MR</span>Mohamed Rifkhan</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">CW</span>Chloe Walker</span></td><td>Delivery coordinator</td><td>Delivery</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr class="r-due"><td><span class="who"><span class="av sm a2">TW</span>Tharushi Wijesinghe</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip warn">Probation ends on Dec 20</span><span class="s-flag">⚠ Review due</span></td><td class="muted">Working</td></tr>
+          <tr class="r-over"><td><span class="who"><span class="av sm a4">IG</span>Ishara Gunawardena</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip bad">Probation review overdue</span><span class="s-flag">⚠ Review overdue</span></td><td class="muted">Working</td></tr>
+          </tbody></table></div>
+        <p class="muted" style="font-size:12px;padding:8px 16px;margin:0">Still ten rows: Nimal Perera's start date is the latest, so that row leads and Pradeep Kumara moves to See more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= 108 Connect GitHub ================= -->
 <section data-change="108-connect-github" id="108-connect-github" data-roles="all" data-title="Git accounts" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>Git accounts</h1>
