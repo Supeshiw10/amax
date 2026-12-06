@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Tx } from "@amax/db";
-import { ScopeError } from "@amax/auth";
+import { ScopeError, viewerOf } from "@amax/auth";
+import { addScopeProblem, AddScopeError } from "./add-scope";
 import { defineService, isSystemContext } from "@amax/core/server";
 import { CONTRACTS, EVENTS, type PersonJoined, type PersonLeft } from "../contracts";
 import { changePersonRun, changeInput } from "./change";
@@ -63,6 +64,8 @@ export const addPerson = defineService({
   }),
   async run(tx, input, ctx) {
     const e = await entityOf(tx, input.entity);
+    const outside = addScopeProblem(viewerOf(ctx), e, input.department);
+    if (outside) throw new AddScopeError(outside.message);
     inScope(ctx, "hr:person:create", { legalEntityId: e.id as string, department: input.department });
     const manager = input.managerEmployeeNo ? await personByNo(tx, input.managerEmployeeNo) : null;
     const no = await nextEmployeeNo(tx, ctx.tenantId, e.id as string, e.country as string);

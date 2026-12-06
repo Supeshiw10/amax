@@ -94,6 +94,11 @@ page itself: it all happens in the Ask amax chat panel on the right.
      person's role and department so they can be told apart. It stays while other fields have problems, and it never
      blocks the add (B1).
    - The summary card repeats the same warning above **Confirm**.
+   - Working region and Department offer only what the viewer may add people to (their `hr:person:create` scope). A
+     region or department outside it, from a sentence for example, shows a plain message under the field as soon as it
+     is there, with no model call, and **Add <name>** stays disabled: "You can't add people to Australia (Lumen Labs
+     Pty Ltd). Ask an admin who manages Australia." The add itself refuses in the same words, never "forbidden: … data
+     scope".
    - The card's **Add <name>** button is enabled only when every required field is valid. The card also has
      **Cancel**.
 6. **AC-6** **Add <name>** saves nothing. It shows a summary card in the chat listing every answer: Name, Role,
@@ -279,7 +284,13 @@ Plan splits the tasks in this order:
   - Chips missing: a chat request that threw (for example "Failed to find Server Action" while the dev server
     rebuilds) left the chat marked busy, which hides the chips and skips the reset on reopen; a failed page read also
     cleared them. Requests now always end busy, and a failed page read keeps the chips it had.
-  Files: apps/web/components/chat/while-busy.ts, apps/web/components/chat/Chat.tsx, apps/web/tests/chips-busy-205.test.ts,
+  - Australia: the demo walkthrough (`apps/web/scripts/demo-extras.ts`) scopes all of Maya's roles to Lumen Labs Lanka
+    on purpose, so adding to Australia is refused by entity scope, as intended; Sahan is an unscoped Admin. The card now
+    offers only the regions and departments the viewer may add to, the propose check refuses anything else under its
+    field, and the service throws an `AddScopeError` (still a `ScopeError`, so 403 and "denied" stay) in plain words.
+  Files: modules/hr/server/add-scope.ts, modules/hr/server/add-person-options.ts, modules/hr/server/services.ts,
+  modules/hr/tests/add-scope-205.test.ts, modules/hr/tests/records.test.ts, modules/hr/tests/add-person-205.test.ts,
+  apps/web/app/actions/chat.ts, apps/web/components/chat/while-busy.ts, apps/web/components/chat/Chat.tsx, apps/web/tests/chips-busy-205.test.ts,
   apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/ConfirmCard.tsx,
   modules/hr/server/add-person-card.ts, apps/web/tests/add-another-205.test.ts, packages/chat/src/field-check.ts, packages/chat/src/engine.ts, modules/hr/server/add-person-options.ts,
   modules/hr/mcp.ts, apps/web/components/chat/form-values.ts, apps/web/components/chat/FormConfirm.tsx,

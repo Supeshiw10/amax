@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { AiDisabledError, aiConfigured } from "@amax/ai";
 import { logError } from "@amax/core/server";
-import { currentViewer } from "@amax/auth";
+import { currentViewer, ScopeError } from "@amax/auth";
 import { askFirst, cancelAction, openCard, type OpenedCard, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
 import { getSuggestion } from "@amax/agents/server";
 import { summaryLine } from "@amax/chat/addall";
@@ -19,7 +19,7 @@ import { chatIntents, getDb, toolRegistry } from "../../lib/server";
 export type ChatResult = ({ ok: true; usage: string | null } & ChatTurn) | { ok: false; error: string };
 
 const friendly = (e: unknown) =>
-  e instanceof AiDisabledError || e instanceof SignedInElsewhere ? e.message : e instanceof Error && /forbidden|scope/.test(e.message) ? e.message : "Sorry, something went wrong. Try again.";
+  e instanceof AiDisabledError || e instanceof SignedInElsewhere || e instanceof ScopeError ? e.message : e instanceof Error && /forbidden|scope/.test(e.message) ? e.message : "Sorry, something went wrong. Try again.";
 
 export async function sendChat(input: { conversationId?: string; text: string; pins?: Pin[]; intentId?: string; path?: string; as?: string }): Promise<ChatResult> {
   try {

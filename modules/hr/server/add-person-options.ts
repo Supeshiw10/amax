@@ -7,14 +7,14 @@ import { employmentAt } from "./inforce";
 import { readHr } from "./read";
 import { entityToday } from "./zones";
 
-export type Region = { name: string; label: string; today: string | null };
+export type Region = { id: string; name: string; label: string; today: string | null };
 export type PersonOptions = { regions: Region[]; titles: string[]; departments: string[]; managers: { value: string; label: string; detail?: string }[] };
 
 const texts = (rows: Record<string, unknown>[]) => rows.map((r) => String(r.v));
 
 async function regionsOf(tx: Tx): Promise<Region[]> {
   const rows = await tx.execute(sql`select id, name, country from core.legal_entity order by name`);
-  return Promise.all(rows.map(async (r) => ({ name: String(r.name), label: countryName(String(r.country), String(r.name)),
+  return Promise.all(rows.map(async (r) => ({ id: String(r.id), name: String(r.name), label: countryName(String(r.country), String(r.name)),
     today: await entityToday(tx, r.id as string).catch(() => null) })));
 }
 

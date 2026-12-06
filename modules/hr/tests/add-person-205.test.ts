@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ToolError } from "@amax/mcp";
 import { hasDb } from "@amax/db/testdb";
-import { AddPersonInput, refuseProbation } from "../server/add-person-card";
+import { AddPersonInput, refuseAdd } from "../server/add-person-card";
 import { ctxFor } from "../server/context";
 import { END_BEFORE_START, NO_END } from "../server/probation-on-add";
 import { addPerson } from "../server/services";
@@ -35,7 +35,7 @@ describe.skipIf(!hasDb)("205 probation saved with the person (Postgres)", () => 
     expect((audit.after as Record<string, unknown>).probationEndsOn).toBeUndefined();
     await expect(add({ name: "Kavindu Perera", onProbation: "yes" })).rejects.toThrow(NO_END);
     await expect(add({ name: "Kavindu Perera", onProbation: "yes", probationEndsOn: "2026-10-01" })).rejects.toThrow(END_BEFORE_START);
-    await expect(refuseProbation(db.maya, { onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).rejects.toMatchObject({ field: "probationEndsOn", message: END_BEFORE_START });
-    await expect(refuseProbation(db.maya, { onProbation: "yes" })).rejects.toBeInstanceOf(ToolError);
+    await expect(refuseAdd(db.maya, { onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).rejects.toMatchObject({ field: "probationEndsOn", message: END_BEFORE_START });
+    await expect(refuseAdd(db.maya, { onProbation: "yes" })).rejects.toBeInstanceOf(ToolError);
   });
 });
