@@ -118,7 +118,7 @@ export type CardLook = { kind?: string; figure?: string; subject?: string; detai
  * or "Mar 2027–Jan 2028" across years), so the label follows edits.
  */
 export type CardField =
-  | { name: string; label: string; kind: "text"; value?: string; hint?: string; upper?: boolean; follow?: string; rangeFrom?: string }
+  | { name: string; label: string; kind: "text"; value?: string; hint?: string; help?: string; upper?: boolean; follow?: string; rangeFrom?: string }
   | { name: string; label: string; kind: "chips"; value?: string; options: { value: string; label: string; short?: string }[]; other?: string; required?: boolean }
   /**
    * 124: tick any number; the value is the ticked values joined by commas. `of` names another checks field: only the

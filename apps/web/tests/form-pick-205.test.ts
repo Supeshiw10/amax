@@ -17,6 +17,8 @@ describe("205 typeahead fields", () => {
     expect(pickItems(departments, "cul").map((i) => i.label)).toEqual(["People and Culture", "+ Add new department: “cul”"]);
     expect(draw(departments, "cul")).toContain("People and <b>Cul</b>ture");
     expect(draw(departments, "cul")).toMatch(/role="option" aria-selected="true"/);
+    const roles: Pick = { name: "title", label: "Role", kind: "pick", free: true, add: "+ Add new role", options: Array.from({ length: 12 }, (_, i) => ({ value: `Role ${i}`, label: `Role ${i}` })) };
+    expect(pickItems(roles, "").map((i) => i.label)).toEqual([...roles.options.map((o) => o.label), "+ Add new role"]);
     const html = draw(managers, "may");
     expect(html).toContain("<b>May</b>a Fernando");
     expect(html).toContain(" · Delivery manager");

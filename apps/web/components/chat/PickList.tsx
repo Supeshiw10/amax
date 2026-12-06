@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 export type PickItem = { value: string; label: string; detail?: string; adds?: boolean };
 type Props = { id: string; items: PickItem[]; active: number; query: string; onPick: (index: number) => void };
 
@@ -13,6 +15,7 @@ function Marked({ label, query }: { label: string; query: string }) {
 export const optionId = (id: string, index: number) => `${id}-o${index}`;
 
 export function PickList({ id, items, active, query, onPick }: Props) {
+  useEffect(() => document.getElementById(optionId(id, active))?.scrollIntoView({ block: "nearest" }), [id, active]);
   return (
     <ul className="cf-pick-list" role="listbox" id={id}>
       {items.map((item, i) => (

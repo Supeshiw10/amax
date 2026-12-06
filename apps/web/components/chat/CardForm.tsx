@@ -23,7 +23,7 @@ function TextField({ field, values, error, ok, disabled, onValue }: { field: Ext
       <label htmlFor={id}>{field.label}</label>
       <input id={id} className={field.upper ? "cf-text up" : "cf-text"} value={values[field.name] ?? ""} disabled={disabled} aria-invalid={Boolean(error)}
         aria-describedby={`${id}-note`} onChange={(e) => onValue(field.name, field.upper ? e.target.value.toUpperCase() : e.target.value)} />
-      <p id={`${id}-note`} className={error ? "err" : "cf-hint"} aria-live="polite">{error ?? hint ?? ""}</p>
+      <p id={`${id}-note`} className={error ? "err" : "cf-hint"} aria-live="polite">{error ?? hint ?? field.help ?? ""}</p>
     </div>
   );
 }

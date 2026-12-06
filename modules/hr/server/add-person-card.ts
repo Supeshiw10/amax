@@ -40,7 +40,7 @@ export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<T
   const note = await linkNote(v, { ...a, entity: a.entity ?? region?.name });
   const fields: CardField[] = [
     { name: "name", label: "Name", kind: "text" },
-    { name: "title", label: "Role", kind: "pick", options: options(o.titles), free: true },
+    { name: "title", label: "Role", kind: "pick", options: options(o.titles), free: true, add: "+ Add new role" },
     { name: "department", label: "Department", kind: "pick", options: options(o.departments), add: "+ Add new department" },
     { name: "joinedOn", label: "Start date", kind: "date", chips: region?.today ? startChips(region.today) : [] },
     { name: "onProbation", label: "Contract type", kind: "chips", options: [{ value: "no", label: "Permanent" }, { value: "yes", label: "Probation" }], required: true },
@@ -48,7 +48,7 @@ export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<T
       chips: [{ label: "3 months", months: 3 }, { label: "6 months", months: 6 }, { label: "1 year", months: 12 }] },
     { name: "managerEmployeeNo", label: "Reporting manager", kind: "pick", options: o.managers },
     { name: "entity", label: "Working region", kind: "chips", value: region?.name, options: o.regions.map((r) => ({ value: r.name, label: r.label })), required: true },
-    { name: "workEmail", label: "Work email", kind: "text" },
+    { name: "workEmail", label: "Company email (optional)", kind: "text", help: "Links their amax sign-in. You can add it later." },
   ];
   return {
     title: a.name ? `Add ${a.name}` : "Add person", lines: [],

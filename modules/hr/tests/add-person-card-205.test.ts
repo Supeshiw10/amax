@@ -16,13 +16,14 @@ describe.skipIf(!hasDb)("205 the Add person card (Postgres)", () => {
   afterAll(() => db?.t.drop());
 
   it("AC1 one card holds every field, in order, with a summary step before anything is saved", () => {
-    expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Work email"]);
+    expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Company email (optional)"]);
     expect(card.form!.review?.title).toBe("Add {name}?");
     expect(card.form!.required).toEqual(["name", "title", "department", "joinedOn", "onProbation", "probationEndsOn", "managerEmployeeNo", "entity"]);
   });
 
   it("AC2 Role, Department and Reporting manager are typeahead lists; managers carry their title; only Role takes free text", () => {
-    expect(field(card, "title")).toMatchObject({ kind: "pick", free: true });
+    expect(field(card, "title")).toMatchObject({ kind: "pick", free: true, add: "+ Add new role" });
+    expect(field(card, "workEmail").help).toBe("Links their amax sign-in. You can add it later.");
     expect(labels(field(card, "department"))).toContain("People and Culture");
     expect(field(card, "department").free).toBeUndefined();
     expect(labels(field(card, "managerEmployeeNo"))).toContain("Maya Fernando · Delivery manager");

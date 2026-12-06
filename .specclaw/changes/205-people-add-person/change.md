@@ -28,12 +28,13 @@ page itself: it all happens in the Ask amax chat panel on the right.
     the new statuses. A probation ending this month is a light amber row with "⚠ Review due"; an overdue one is light
     red with "⚠ Review overdue".
 - **Step 2, the chat opens:** **Ask amax** in the top bar opens the chat panel showing only four suggestion chips: Add a
-  person, Whose probation ends this month?, Show this quarter's joiners, Who reports to Maya?
+  person, Whose probation ends this month?, Show this quarter's joiners, Who reports to me?
 - **Step 3, the Add person card:** the **Add a person** chip, or the page's **Add person** button, shows the card in the
   chat. It has:
   - A name warning when the name already exists.
-  - Typeahead for Role, Department (ending "+ Add new department") and Reporting manager ("Maya Fernando · Delivery
-    manager").
+  - Typeahead for Role (ending "+ Add new role"), Department (ending "+ Add new department") and Reporting manager
+    ("Maya Fernando · Delivery manager"). Focusing an empty one shows its whole list, scrollable.
+  - Company email (optional) under More details, with the hint "Links their amax sign-in. You can add it later."
   - Start date chips.
   - Permanent and Probation buttons. Probation reveals the end date chips: 3 months, 6 months and 1 year.
   - Sri Lanka and Australia buttons.
@@ -51,14 +52,17 @@ page itself: it all happens in the Ask amax chat panel on the right.
 1. **AC-1** The People page itself never holds the chat, the suggestions or the card; it keeps its layout.
    - On `/hr`, **Ask amax** in the top bar opens the chat panel on the right. Before anything is typed, it shows four
      suggestion chips: "Add a person", "Whose probation ends this month?", "Show this quarter's joiners" and "Who reports
-     to Maya?". Picking a chip sends that prompt.
+     to me?". Picking a chip sends that prompt.
    - The **Add a person** chip and the page's yellow **Add person** button both show one Add person card in the chat.
      Both appear only for viewers with `hr:person:create`.
    - The card holds Name, Role, Department, Start date, Contract type, Probation end date (only when Probation is
-     picked), Reporting manager and Working region.
+     picked), Reporting manager and Working region. Under **More details** it has **Company email (optional)**, with the
+     hint "Links their amax sign-in. You can add it later." (Q14).
    - Filling and checking the card makes no model call. A test counts the gateway calls while the card is edited.
 2. **AC-2** Role, Department and Reporting manager suggest matches as the user types, matching anywhere in the name.
    Typing "cul" suggests "People and Culture".
+   - Focusing one while it is empty shows its whole list, which scrolls; typing narrows it.
+   - The Role list ends with "+ Add new role", as Department's does; a close existing role is offered first.
    - Manager suggestions are existing active people, shown as "Name · Title", for example "Maya Fernando · Delivery
      manager". Role allows free text. Department and manager must come from their list, except for a new department
      (AC-3).
@@ -164,6 +168,7 @@ page itself: it all happens in the Ask amax chat panel on the right.
 | Q8 | Start + N months; a missing day is the month's last day | People and Culture |
 | Q9, Q10 | "Active" after the joined period; amber this month, red overdue | People and Culture, product owner |
 | Q11 | No department head needed | Product owner |
+| Q14 | Should HR add the company email when adding a person, or later when IT creates it? Assumed: optional on the card, under More details, and can be added later | People and Culture |
 
 **Summary step:** PFR v0.2's FR-1.3 says "the card itself is the summary". This change adds a separate summary card with
 Edit, Cancel and Confirm, as v0.1's FR-1.3 had, at the developer's direction (6 Dec 2026). Update the PFR to match.
@@ -252,6 +257,16 @@ Plan splits the tasks in this order:
   apps/web/app/actions/chat.ts, packages/chat/src/engine.ts, packages/chat/src/index.ts,
   apps/web/tests/hr-open-card-205.test.ts
   Depends: T3
+- [x] `T11` — Card fixes from testing (AC-1, AC-2, Q14)
+  - The fourth chip is "Who reports to me?", so no name is hard-coded.
+  - A pick field focused while empty shows its whole list (it scrolls, and the active option stays in view); typing
+    narrows it. Role ends with "+ Add new role".
+  - Work email becomes "Company email (optional)" with a hint that is always shown, still under More details.
+  Files: modules/hr/chat-suggestions.ts, modules/hr/server/add-person-card.ts, packages/core/src/module.ts,
+  apps/web/components/chat/pick-items.ts, apps/web/components/chat/PickList.tsx, apps/web/components/chat/CardForm.tsx,
+  apps/web/tests/form-pick-205.test.ts, apps/web/tests/hr-open-card-205.test.ts,
+  modules/hr/tests/add-person-card-205.test.ts, .specclaw/mock/index.html
+  Depends: T6
 
 **2. Figures update (AC-9)**
 

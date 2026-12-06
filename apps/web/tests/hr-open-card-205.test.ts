@@ -42,7 +42,7 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
       { label: "Add a person", prompt: "Add a person", card: "add_person" },
       { label: "Whose probation ends this month?", prompt: "Whose probation ends this month?", send: true },
       { label: "Show this quarter's joiners", prompt: "Show this quarter's joiners", send: true },
-      { label: "Who reports to Maya?", prompt: "Who reports to Maya?", send: true },
+      { label: "Who reports to me?", prompt: "Who reports to me?", send: true },
     ]);
     const pm = applyViewAs(maya, "PM");
     expect((await pageInfo([hr], registry, pm, "/hr"))!.suggestions.map((s) => s.label)).not.toContain("Add a person");
@@ -50,7 +50,7 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
     const opened = await openCard(app, registry, maya, { tool: "add_person", text: "Add a person" });
     expect(opened.reply).toBe(CARD_OPENED);
     const card = opened.pending[0];
-    expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Work email"]);
+    expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Company email (optional)"]);
     const check = (edits: Record<string, string>) => checkCardEdits(app, registry, maya, opened.conversationId, card.id, edits);
     expect(await check({ name: "N" })).toMatchObject({ field: "name", message: "Enter their full name" });
     expect(await check({ name: "Nimal Perera", onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).toMatchObject({ field: "probationEndsOn" });
