@@ -75,8 +75,7 @@ export async function pageContext(path: string, as?: string, pins: PinnedArgs[] 
     const safe = Array.isArray(pins) ? pins.slice(0, 10).filter((p) => p && typeof p.tool === "string" && p.args && typeof p.args === "object") : [];
     return await pageInfo(installed, toolRegistry(), viewer, path, safe);
   } catch (e) {
-    logError("chat.page", e);
-    return null;
+    throw new Error(`page context failed (ref ${logError("chat.page", e).slice(0, 8)})`);
   }
 }
 

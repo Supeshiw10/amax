@@ -19,6 +19,7 @@ import { SecretConfirm } from "./SecretConfirm";
 import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
 import { whileBusy } from "./while-busy";
+import { readPage } from "./page-read";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
 import { PercentEdit } from "./PercentEdit";
@@ -151,7 +152,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     let live = true;
     // 073: what is pinned shapes the suggestions too (a pinned week offers its approve or remind).
     const pinned = pinsNow.current.filter((x) => !x.unavailable).map(({ tool, args }) => ({ tool, args }));
-    pageContext(pathname, userId, pinned).then((p) => { if (live) setPage(p); }, () => undefined);
+    void readPage(() => pageContext(pathname, userId, pinned), setPage, () => live);
     return () => { live = false; };
   }, [open, signedIn, pathname, log.length, userId, pinsKey]);
 

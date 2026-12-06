@@ -295,11 +295,18 @@ Plan splits the tasks in this order:
   - Chips missing: a chat request that threw (for example "Failed to find Server Action" while the dev server
     rebuilds) left the chat marked busy, which hides the chips and skips the reset on reopen; a failed page read also
     cleared them. Requests now always end busy, and a failed page read keeps the chips it had.
+  - Chips missing after Add a person → Confirm → close → reopen: not reproduced on the current code (the exact steps run
+    in Edge three ways, and as an e2e spec). The hole that remained: `pageContext` turned any server error into "no
+    page" (null), which cleared the chips with nothing asking again, so one failed read (a dev rebuild, say) left an
+    empty chat. It now throws on failure, and chat retries the read up to four times without clearing the chips. The
+    e2e spec `chips-after-add` covers the exact sequence.
   - Australia: the demo walkthrough (`apps/web/scripts/demo-extras.ts`) scopes all of Maya's roles to Lumen Labs Lanka
     on purpose, so adding to Australia is refused by entity scope, as intended; Sahan is an unscoped Admin. The card now
     offers only the regions and departments the viewer may add to, the propose check refuses anything else under its
     field, and the service throws an `AddScopeError` (still a `ScopeError`, so 403 and "denied" stay) in plain words.
-  Files: modules/hr/server/add-scope.ts, modules/hr/server/add-person-options.ts, modules/hr/server/services.ts,
+  Files: apps/web/components/chat/page-read.ts, apps/web/tests/chips-page-read-205.test.ts,
+  apps/web/tests/e2e/chips-after-add.spec.ts, apps/web/playwright.config.ts, apps/web/playwright.auth.config.ts,
+  modules/hr/server/add-scope.ts, modules/hr/server/add-person-options.ts, modules/hr/server/services.ts,
   modules/hr/tests/add-scope-205.test.ts, modules/hr/tests/records.test.ts, modules/hr/tests/add-person-205.test.ts,
   apps/web/app/actions/chat.ts, apps/web/components/chat/while-busy.ts, apps/web/components/chat/Chat.tsx, apps/web/tests/chips-busy-205.test.ts,
   apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/ConfirmCard.tsx,
