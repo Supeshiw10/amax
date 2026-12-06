@@ -221,13 +221,13 @@ Plan splits the tasks in this order:
   apps/web/components/chat/form-when.ts, apps/web/components/chat/CardForm.tsx, apps/web/components/chat/FormConfirm.tsx,
   apps/web/components/chat/review-step.ts, apps/web/components/chat/form-values.ts, modules/hr/tests/add-person-card-205.test.ts
   Depends: T1, T2
-- [ ] `T4` — Probation saved on add, and sentence pre-fill (AC-7, AC-8 write)
+- [x] `T4` — Probation saved on add, and sentence pre-fill (AC-7, AC-8 write)
   - `AddPersonInput` and its draft gain `onProbation` and `probationEndsOn`. The end date is checked after the start
     date, and a missing end date on Probation is refused with a plain message.
   - `addPerson` writes an open `hr.probation` row in the same audited write, and a new department name is recorded in
     its `after`.
   - The tool description lets chat fill the card from a sentence.
-  Files: modules/hr/server/add-person-card.ts, modules/hr/server/services.ts, modules/hr/mcp.ts,
+  Files: modules/hr/server/add-person-card.ts, modules/hr/server/services.ts, modules/hr/mcp.ts, modules/hr/server/probation-on-add.ts,
   modules/hr/tests/add-person-205.test.ts
   Depends: T3
 - [ ] `T5` — amax's message after Confirm (AC-8 message)

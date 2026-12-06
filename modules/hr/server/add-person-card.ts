@@ -5,12 +5,15 @@ import { getRuntime } from "@amax/core/server";
 import { withTenant } from "@amax/db";
 import { CONTRACTS } from "../contracts";
 import { personOptions, sameNameNote, startChips } from "./add-person-options";
+import { ToolError } from "@amax/mcp";
 import { linkableAccount } from "./link";
+import { probationProblem } from "./probation-on-add";
 import { zoneNote } from "./services";
 
 export const AddPersonInput = z.object({ name: z.string().min(2, "Enter their full name"), title: z.string().min(1, "Enter their role"),
   department: z.string().min(1, "Pick a department, or add a new one"), entity: z.string().min(2, "Pick Sri Lanka or Australia"), joinedOn: z.string().optional(),
-  managerEmployeeNo: z.string().optional(), contract: z.enum(CONTRACTS).optional(), fte: z.number().optional(), grade: z.string().optional(), workEmail: z.string().optional(), forProject: z.string().optional() });
+  managerEmployeeNo: z.string().optional(), contract: z.enum(CONTRACTS).optional(), fte: z.number().optional(), grade: z.string().optional(), workEmail: z.string().optional(), forProject: z.string().optional(),
+  onProbation: z.enum(["yes", "no"]).optional(), probationEndsOn: z.string().optional() });
 export type AddPerson = z.infer<typeof AddPersonInput>;
 
 const REQUIRED = ["name", "title", "department", "joinedOn", "onProbation", "probationEndsOn", "managerEmployeeNo", "entity"];
@@ -23,6 +26,11 @@ export const linkNote = async (v: Viewer, a: Partial<AddPerson>) => {
   const notes = [same, account ? `Links to ${account.name}'s sign-in` : undefined, zone].filter(Boolean);
   return notes.length ? notes.join(". ") : undefined;
 };
+
+export async function refuseProbation(_v: Viewer, a: Partial<AddPerson>) {
+  const problem = probationProblem(a);
+  if (problem) throw new ToolError(problem.message, "invalid_input", problem.field);
+}
 
 const options = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 
