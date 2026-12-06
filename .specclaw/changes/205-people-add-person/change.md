@@ -362,12 +362,15 @@ Plan splits the tasks in this order:
 
 **4. Statuses and highlight (AC-11, AC-12)**
 
-- [ ] `T9` — The status timeline (AC-11)
+- [x] `T9` — The status timeline (AC-11)
   - Directory rows also carry the person's probation status and whether they joined on probation.
   - `statusChip` follows the timeline in the entity's own today: Joining <date>, Joined, probation, Joined <start date>,
     On probation, Active, Probation ends on <date> (which beats Joined, probation) and Probation review overdue.
   - Tests cover day 30, day 31 and the end month.
-  Files: modules/hr/server/queries.ts, modules/hr/ui/parts.tsx, modules/hr/tests/status-timeline-205.test.ts
+  - Built without new row fields: the open probation's end date the rows already carry says both whether the person is
+    on probation and when it ends. Day 0 is the start date, so day 30 still reads "Joined" and day 31 moves on. The
+    person page uses the same chip.
+  Files: modules/hr/ui/parts.tsx, modules/hr/tests/status-timeline-205.test.ts
   Depends: T8
 - [ ] `T10` — Review due and overdue rows (AC-12)
   - A probation ending this month: a light amber row, a warning icon and "Review due". Overdue: a light red row and
