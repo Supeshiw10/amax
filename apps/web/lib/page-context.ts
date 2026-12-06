@@ -5,7 +5,7 @@ import { routeIn } from "./registry";
 
 // 070 amendment 4: where the person is, as chat sees it. The path is matched against installed routes on the
 // server; the page is context for the model, never permission (every tool keeps its own checks).
-export type PageSuggestion = { label: string; prompt: string };
+export type PageSuggestion = { label: string; prompt: string; send?: boolean; card?: string };
 export type PageInfo = { module: string; page: string; label: string; params: Record<string, string>; suggestions: PageSuggestion[] };
 
 const MAX_SUGGESTIONS = 3;
@@ -34,6 +34,8 @@ async function forPins(mods: ModuleManifest[], viewer: Viewer, pins: PinnedArgs[
   return all.flat().filter((s) => tools.has(s.tool)).map(({ label, prompt }) => ({ label, prompt }));
 }
 
+const asPage = (s: ChatSuggestion): PageSuggestion => ({ label: s.label, prompt: s.prompt, ...(s.send ? { send: true } : {}), ...(s.card ? { card: s.tool } : {}) });
+
 export type PinnedArgs = { tool: string; args: Record<string, unknown> };
 
 // 081: a pin's offer and the page's own suggestion can be the same step ("New proposal" on the Proposals page with its
@@ -50,7 +52,8 @@ export async function pageInfo(mods: ModuleManifest[], registry: Registry, viewe
   const offered = (owner.chatSuggestions ?? []).filter((s) => s.routes.includes(found.route.path));
   const checks = await Promise.all(offered.map((s) => usable(s, viewer, found.params, tools)));
   const pinned = await forPins(mods, viewer, pins, tools);
+  const shown = offered.filter((_, i) => checks[i]).map(asPage);
   const label = [found.route.title, owner.pageLabel?.(found.params)].filter(Boolean).join(" · ");
   return { module: owner.id, page: found.route.title, label, params: found.params,
-    suggestions: unique([...pinned, ...offered.filter((_, i) => checks[i]).map(({ label: l, prompt }) => ({ label: l, prompt }))]).slice(0, MAX_SUGGESTIONS) };
+    suggestions: [...shown.filter((s) => s.card), ...unique([...pinned, ...shown.filter((s) => !s.card)]).slice(0, MAX_SUGGESTIONS)] };
 }

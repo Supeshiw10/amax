@@ -97,7 +97,7 @@ export type ToolService = { spec: { name: string } };
 
 /** `copy` (116): the card offers a Copy button for the value (a URL to paste elsewhere). */
 export type CardLine = { label: string; value: string; copy?: boolean };
-export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; send?: boolean; card?: boolean; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
 /** 073: what chat offers for a pinned record, keyed by the pin's read tool: e.g. "Approve this timesheet" for a pinned week. */
 export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string }[]> };
 /**
@@ -173,7 +173,6 @@ export type McpToolDef = {
    * lines read from the stored record. Without it, the card shows the description and the raw input.
    */
   card?: (viewer: never, input: never) => Promise<ToolCard>;
-  /** 205: what amax says once a confirmed write has run, read after it (the figures it changed); in place of the card's receipt. */
   doneLine?: (viewer: never, input: never, result: unknown) => Promise<string | undefined>;
   /** How a pin on this read tool names what it shows (059); the registry checks it at startup. */
   pin?: PinSpec;

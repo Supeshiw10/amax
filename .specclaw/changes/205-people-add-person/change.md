@@ -239,7 +239,7 @@ Plan splits the tasks in this order:
   Files: packages/core/src/module.ts, packages/chat/src/engine.ts, apps/web/app/actions/chat.ts, modules/hr/mcp.ts,
   modules/hr/server/add-person-done.ts, modules/hr/server/services.ts, modules/hr/tests/add-person-done-205.test.ts
   Depends: T4
-- [ ] `T6` — Opening the chat on People (AC-1)
+- [x] `T6` — Opening the chat on People (AC-1)
   - HR's chat suggestions on `/hr`: Add a person, Whose probation ends this month?, Show this quarter's joiners, and Who
     reports to Maya? "Add a person" shows only to viewers with `add_person`.
   - A suggestion can send its prompt when picked.
@@ -247,8 +247,10 @@ Plan splits the tasks in this order:
     no model call. This replaces the one-question-at-a-time `hr.add-person` intent.
   - A test counts gateway calls while the card is opened and edited, and expects zero.
   Files: modules/hr/chat-suggestions.ts, modules/hr/module.ts, modules/hr/chat.ts, modules/hr/ui/PeoplePage.tsx,
-  packages/core/src/module.ts, apps/web/components/chat/Suggestions.tsx, apps/web/components/chat/Chat.tsx,
-  apps/web/app/actions/chat.ts, packages/chat/src/engine.ts, apps/web/tests/hr-open-card-205.test.ts
+  modules/hr/tests/hr.test.ts, packages/core/src/module.ts, packages/ui/src/components/PinButton.tsx,
+  apps/web/lib/page-context.ts, apps/web/components/chat/Suggestions.tsx, apps/web/components/chat/Chat.tsx,
+  apps/web/app/actions/chat.ts, packages/chat/src/engine.ts, packages/chat/src/index.ts,
+  apps/web/tests/hr-open-card-205.test.ts
   Depends: T3
 
 **2. Figures update (AC-9)**

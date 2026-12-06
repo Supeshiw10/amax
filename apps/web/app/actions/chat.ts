@@ -5,7 +5,7 @@ import { z } from "zod";
 import { AiDisabledError, aiConfigured } from "@amax/ai";
 import { logError } from "@amax/core/server";
 import { currentViewer } from "@amax/auth";
-import { askFirst, cancelAction, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
+import { askFirst, cancelAction, openCard, type OpenedCard, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
 import { getSuggestion } from "@amax/agents/server";
 import { summaryLine } from "@amax/chat/addall";
 import { myChatUsage } from "../../lib/chat-usage";
@@ -32,6 +32,20 @@ export async function sendChat(input: { conversationId?: string; text: string; p
     return { ok: true, ...turn, usage: await myChatUsage(viewer) };
   } catch (e) {
     const id = logError("chat", e);
+    return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
+  }
+}
+
+const cardAsk = z.object({ conversationId: z.string().uuid().optional(), tool: z.string().max(80), text: z.string().max(200), as: z.string().optional() });
+
+export async function openCardChat(input: z.input<typeof cardAsk>): Promise<({ ok: true } & OpenedCard) | { ok: false; error: string }> {
+  try {
+    const ask = cardAsk.parse(input);
+    const viewer = await currentViewer();
+    sameUser(viewer, ask.as);
+    return { ok: true, ...(await openCard(getDb()!, toolRegistry(), viewer, ask)) };
+  } catch (e) {
+    const id = logError("chat.card", e);
     return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
   }
 }

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { announce, Mascot, openChat as toChat, PinButton, type PinRef } from "@amax/ui";
 import type { Answers, Conversation, ConversationSummary, Edits, FileRef, Highlight, PendingAction } from "@amax/chat";
 import { FileCard } from "./FileCard";
-import { cancelChat, changeChat, checkCardField, confirmChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
+import { cancelChat, changeChat, checkCardField, confirmChat, openCardChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
 import type { PageInfo } from "../../lib/page-context";
 import { inApp } from "../../lib/in-app";
 import { pinKey, withFresh, type Pin } from "@amax/chat/pins";
@@ -98,7 +98,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   const pinsNow = useRef(pins);
   pinsNow.current = pins;
   const pinsKey = pins.map(pinKey).join("|");
-  const latest = useRef({ send: (_m: string, _p?: Pin[]) => Promise.resolve(), take: (_id: string) => Promise.resolve(), pins: [] as Pin[], signedIn });
+  const latest = useRef({ send: (_m: string, _p?: Pin[]) => Promise.resolve(), take: (_id: string) => Promise.resolve(), openTool: (_t: string, _m: string) => Promise.resolve(), pins: [] as Pin[], signedIn });
 
   // Chat is fixed to the screen, so focusing in or out of it never needs to scroll the page under it.
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }); }, [open]);
@@ -157,7 +157,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   // Pins and intents arrive from anywhere on the page.
   useEffect(() => {
     const onEvent = (e: Event) => {
-      const d = (e as CustomEvent<{ pin?: PinRef; intent?: string; prompt?: string; quiet?: boolean; take?: string }>).detail;
+      const d = (e as CustomEvent<{ pin?: PinRef; intent?: string; prompt?: string; quiet?: boolean; take?: string; card?: string }>).detail;
+      if (d.card) { if (latest.current.signedIn) void latest.current.openTool(d.card, d.prompt ?? d.card); return; }
       const key = d.pin ? pinKey(d.pin) : undefined;
       // An untouched Ask amax prompt belongs to the record it pinned. A pin or prompt for another record
       // replaces both, so the agent never gets the last row's pin with this row's question.
@@ -333,7 +334,21 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     announce("amax asked what you would like to do");
   }
 
-  latest.current = { send, take, pins, signedIn };
+  async function openTool(tool: string, message: string) {
+    if (busy) return;
+    setHistory(null);
+    setBusy(true);
+    setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
+    const r = await openCardChat({ conversationId: convo.current, tool, text: message, as: userId });
+    setBusy(false);
+    if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
+    convo.current = r.conversationId;
+    fields.current = r.pending.flatMap((p) => p.fields);
+    setLog((l) => grouped([...l, { kind: "amax", text: r.reply, tools: [], fresh: true }, ...r.pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
+    announce("amax opened a card for you to fill in");
+  }
+
+  latest.current = { send, take, openTool, pins, signedIn };
   const [deciding, setDeciding] = useState(false);
   const [shown, setShown] = useState<string | null>(null);
   const openCards = log.flatMap((x) => (groupable(x) && x.kind === "confirm" ? [x.action] : []));
@@ -455,7 +470,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
           <span key={pinKey(p)} className={p.unavailable ? "pinchip muted" : "pinchip"}><span>{p.label}</span><button type="button" aria-label={`Remove ${p.label} from chat`} onClick={() => setPins((x) => x.filter((y) => pinKey(y) !== pinKey(p)))}>×</button></span>
         ))}
       </div>
-      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(prompt) => { filled.current = prompt; setText(prompt); }} />}
+      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
       <form className="c-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {/* Enter sends; Shift+Enter starts a new line. */}
         <textarea ref={input} rows={1} value={text} onChange={(e) => { filled.current = null; setText(e.target.value); }}

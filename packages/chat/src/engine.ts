@@ -108,6 +108,20 @@ export async function askFirst(db: Db, viewer: Viewer, opts: { conversationId?: 
   return convo.id;
 }
 
+export const CARD_OPENED = "Fill in the card. Nothing is saved until you confirm.";
+export type OpenedCard = { conversationId: string; reply: string; pending: PendingAction[] };
+export const openCard = (db: Db, registry: Registry, viewer: Viewer, opts: { conversationId?: string; tool: string; text: string }): Promise<OpenedCard> =>
+  withTrace(traceFor(viewer), async () => {
+    const t = registry.toolsFor(viewer).find((x) => x.name === opts.tool && x.scope === "write" && x.card && x.draft);
+    if (!t) throw new ToolError(`${opts.tool} can't be opened as a card`, "forbidden");
+    const p = await proposeWrite(t, viewer, {});
+    if ("refused" in p) throw new Error(p.refused.note);
+    const convo = await load(db, viewer, opts.conversationId);
+    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: CARD_OPENED }] }],
+      pending: [p.action], title: titleFrom(opts.text), pins: [] });
+    return { conversationId: convo.id, reply: CARD_OPENED, pending: [p.action] };
+  });
+
 // Each extracted value that appears in the user's words gets its field's colour (AC-3).
 export function highlightsFor(text: string, pending: PendingAction[]): Highlight[] {
   const out: Highlight[] = [];
@@ -437,7 +451,6 @@ async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversat
   return failedRun(db, viewer, conversationId, action, run, { done, cancelled, unknown });
 }
 
-// 205: what amax says once the write has committed, read after it. A read that fails is logged and left out: the write is done.
 async function doneLineOf(registry: Registry, viewer: Viewer, name: string, input: unknown, result: unknown) {
   try {
     return await registry.all.find((t) => t.name === name)?.doneLine?.(viewer as never, input as never, result);

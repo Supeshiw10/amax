@@ -37,7 +37,7 @@ export async function PeoplePage({ params, viewer: raw }: ScreenProps) {
         </div>
         <div className="actions">
           <EntityFilter entities={entities.map((e) => ({ code: e.code, label: countryName(e.country, e.name) }))} current={entity?.code} />
-          {canEver(viewer, "hr:person:create") && <IntentButton intent="hr.add-person" label="Add person" />}
+          {canEver(viewer, "hr:person:create") && <IntentButton card="add_person" prompt="Add a person" label="Add person" />}
         </div>
       </div>
       <NoZoneLines viewer={viewer} entities={unzoned.filter((u) => !entity || u.id === entity.id)} />
