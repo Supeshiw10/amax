@@ -204,6 +204,7 @@ body.picking .pinnable:hover{outline:2px dashed var(--violet);outline-offset:2px
 .cf-pick-list li.on{background:var(--violet-soft);color:var(--chip-agent)}
 .cf-pick-list li.adds{color:var(--violet);font-weight:600}
 .cf-pick-detail{color:var(--ink-2)}
+.cf-warn{margin:4px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-radius:6px;font-size:13px;font-weight:600;color:var(--ink)}
 .cf-pick-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink)}
 .cf-pick-ask p{margin:0;width:100%}
 .cf-pick-ask .chip{cursor:pointer}

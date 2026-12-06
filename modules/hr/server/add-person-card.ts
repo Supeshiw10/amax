@@ -4,7 +4,7 @@ import type { CardField, ToolCard } from "@amax/core";
 import { getRuntime } from "@amax/core/server";
 import { withTenant } from "@amax/db";
 import { CONTRACTS } from "../contracts";
-import { personOptions, sameNameNote, startChips } from "./add-person-options";
+import { personOptions, sameNameWarning, startChips } from "./add-person-options";
 import { ToolError } from "@amax/mcp";
 import { linkableAccount } from "./link";
 import { probationProblem } from "./probation-on-add";
@@ -21,9 +21,9 @@ const REQUIRED = ["name", "title", "department", "joinedOn", "onProbation", "pro
 const linksTo = (v: Viewer, email?: string) => withTenant(getRuntime().db, v.tenantId, (tx) => linkableAccount(tx, email));
 
 export const linkNote = async (v: Viewer, a: Partial<AddPerson>) => {
-  const [same, account, zone] = await Promise.all([sameNameNote(v, a.name), linksTo(v, a.workEmail),
+  const [account, zone] = await Promise.all([linksTo(v, a.workEmail),
     a.entity ? withTenant(getRuntime().db, v.tenantId, (tx) => zoneNote(tx, a.entity!)) : undefined]);
-  const notes = [same, account ? `Links to ${account.name}'s sign-in` : undefined, zone].filter(Boolean);
+  const notes = [account ? `Links to ${account.name}'s sign-in` : undefined, zone].filter(Boolean);
   return notes.length ? notes.join(". ") : undefined;
 };
 
@@ -37,7 +37,7 @@ const options = (values: string[]) => values.map((v) => ({ value: v, label: v })
 export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<ToolCard> {
   const o = await personOptions(v);
   const region = o.regions.find((r) => r.name === a.entity) ?? o.regions[0];
-  const note = await linkNote(v, { ...a, entity: a.entity ?? region?.name });
+  const [note, warn] = await Promise.all([linkNote(v, { ...a, entity: a.entity ?? region?.name }), sameNameWarning(v, a)]);
   const fields: CardField[] = [
     { name: "name", label: "Name", kind: "text" },
     { name: "title", label: "Role", kind: "pick", options: options(o.titles), free: true, add: "+ Add new role" },
@@ -58,7 +58,7 @@ export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<T
       fields, required: REQUIRED, optional: { label: "More details", fields: ["workEmail"] },
       confirm: { label: "Add {name}", unless: { field: "name", label: "Add person" } },
       review: { title: "Add {name}?", lead: "Check the details before I add {name}." },
-      ...(note ? { note } : {}),
+      ...(note ? { note } : {}), ...(warn ? { warn } : {}),
     },
   };
 }

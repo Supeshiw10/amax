@@ -54,6 +54,7 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
     const check = (edits: Record<string, string>) => checkCardEdits(app, registry, maya, opened.conversationId, card.id, edits);
     expect(await check({ name: "N" })).toMatchObject({ field: "name", message: "Enter their full name" });
     expect(await check({ name: "Nimal Perera", onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).toMatchObject({ field: "probationEndsOn" });
+    expect(await check({ name: "nimal silva", onProbation: "yes" })).toMatchObject({ field: "probationEndsOn", warn: { field: "name", message: expect.stringMatching(/^Nimal Silva is already in People \(Tech lead, /) } });
     expect(calls).toBe(0);
   });
 });

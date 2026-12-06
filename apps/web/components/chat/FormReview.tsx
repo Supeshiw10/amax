@@ -1,9 +1,9 @@
 "use client";
 
 type Line = { label: string; value: string };
-type Props = { title: string; lead?: string; lines: Line[]; busy: boolean; onEdit: () => void; onCancel: () => void; onConfirm: () => void };
+type Props = { title: string; lead?: string; lines: Line[]; warning?: string; busy: boolean; onEdit: () => void; onCancel: () => void; onConfirm: () => void };
 
-export function FormReview({ title, lead, lines, busy, onEdit, onCancel, onConfirm }: Props) {
+export function FormReview({ title, lead, lines, warning, busy, onEdit, onCancel, onConfirm }: Props) {
   return (
     <div className="cf-review">
       {lead && <p className="cc-help">{lead}</p>}
@@ -13,6 +13,7 @@ export function FormReview({ title, lead, lines, busy, onEdit, onCancel, onConfi
           <div key={l.label}><dt>{l.label}</dt><dd>{l.value}</dd></div>
         ))}
       </dl>
+      {warning && <p className="cf-warn" role="alert">⚠ {warning}</p>}
       {busy ? <p className="muted">Working on it…</p> : (
         <div className="cc-acts">
           <button className="cc-quiet" type="button" onClick={onEdit}>Edit</button>

@@ -30,7 +30,12 @@ function TextField({ field, values, error, ok, disabled, onValue }: { field: Ext
 
 const labelOf = (fields: CardField[], name?: string) => fields.find((f) => f.name === name)?.label;
 
-function Field({ field, fields, values, check, verified, disabled, onValue }: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
+function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
+  const warning = props.check.warn?.field === props.field.name ? props.check.warn.message : undefined;
+  return <>{control(props)}{warning && <p className="cf-warn" role="status">⚠ {warning}</p>}</>;
+}
+
+function control({ field, fields, values, check, verified, disabled, onValue }: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
   const error = check.field === field.name ? check.message : undefined;
   if (field.kind === "chips") return <FormChips field={field} value={values[field.name] ?? ""} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
   if (field.kind === "checks") return <FormChecks field={field} values={values} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;

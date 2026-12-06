@@ -128,7 +128,8 @@ export type CardField =
   | { name: string; label: string; kind: "pick"; value?: string; options: { value: string; label: string; detail?: string }[]; free?: boolean; add?: string }
   | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number; when?: { field: string; value: string } };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
-export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string }; required?: string[] };
+export type FieldWarning = { field: string; message: string };
+export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string }; required?: string[]; warn?: FieldWarning };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };
 
 export type McpToolDef = {
@@ -174,6 +175,7 @@ export type McpToolDef = {
    */
   card?: (viewer: never, input: never) => Promise<ToolCard>;
   doneLine?: (viewer: never, input: never, result: unknown) => Promise<string | undefined>;
+  warn?: (viewer: never, input: never) => Promise<FieldWarning | undefined>;
   /** How a pin on this read tool names what it shows (059); the registry checks it at startup. */
   pin?: PinSpec;
 };

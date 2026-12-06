@@ -381,10 +381,13 @@ export async function checkCardEdits(db: Db, registry: Registry, viewer: Viewer,
   const action = await card(db, viewer, conversationId, actionId);
   const tool = registry.toolsFor(viewer).find((t) => t.name === action.tool);
   if (!action.form || !tool) return { message: "This card has no fields to check." };
-  const checked = await checkInput(tool, viewer, withEdits(action.form, action.input, edits), true);
-  if ("refused" in checked) return checked.refused;
+  const input = withEdits(action.form, action.input, edits);
+  const warn = await tool.warn?.(viewer as never, input as never);
+  const warned = warn ? { warn } : {};
+  const checked = await checkInput(tool, viewer, input, true);
+  if ("refused" in checked) return { ...checked.refused, ...warned };
   const note = await tool.note?.(viewer as never, checked.value as never);
-  return note ? { note } : {};
+  return { ...(note ? { note } : {}), ...warned };
 }
 
 async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversationId: string, action: PendingAction, opts: ConfirmOpts) {

@@ -8,14 +8,15 @@ export type Values = Record<string, string>;
 const onForm = (form: CardForm, field?: string) => Boolean(field) && form.fields.some((f) => f.name === field);
 
 export function refusalOf(form: CardForm, message?: string, field?: string): { check: FieldCheck; notice?: string } {
-  if (!message) return { check: {} };
-  return onForm(form, field) ? { check: { field, message } } : { check: {}, notice: message };
+  const warned = form.warn ? { warn: form.warn } : {};
+  if (!message) return { check: warned };
+  return onForm(form, field) ? { check: { field, message, ...warned } } : { check: warned, notice: message };
 }
 
 export function checkResultOf(result: FieldCheck): { check: FieldCheck; notice?: string; note?: string; verified: boolean } {
   if (result.transient) return { check: {}, notice: result.message, verified: false };
   if (result.message) return { check: result, verified: false };
-  return { check: {}, verified: true, ...(result.note ? { note: result.note } : {}) };
+  return { check: result.warn ? { warn: result.warn } : {}, verified: true, ...(result.note ? { note: result.note } : {}) };
 }
 
 export const generalOf = (form: CardForm, check: FieldCheck | null) => (check?.message && !onForm(form, check.field) ? check.message : undefined);

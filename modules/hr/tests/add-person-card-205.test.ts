@@ -2,8 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardField, ToolCard } from "@amax/core";
 import { closestOf } from "@amax/core/form-match";
 import { hasDb } from "@amax/db/testdb";
-import { addPersonCard, AddPersonInput, linkNote } from "../server/add-person-card";
-import { startChips } from "../server/add-person-options";
+import { addPersonCard, AddPersonInput } from "../server/add-person-card";
+import { sql } from "drizzle-orm";
+import { sameNameWarning, startChips } from "../server/add-person-options";
 import { hrDatabase } from "./setup";
 
 const field = (card: ToolCard, name: string) => card.form!.fields.find((f) => f.name === name) as CardField & Record<string, unknown>;
@@ -43,9 +44,13 @@ describe.skipIf(!hasDb)("205 the Add person card (Postgres)", () => {
     expect(labels(field(card, "entity"))).toEqual(["Sri Lanka", "Australia"]);
   });
 
-  it("AC5 a same name is a note that doesn't block, and a missing value says what to fill in", async () => {
+  it("AC5 a same name, in any case, warns with the existing person's role and department, and a missing value says what to fill in", async () => {
     const lanka = (field(card, "entity").options as { value: string }[])[0].value;
-    expect(await linkNote(await db.as("sahan"), { name: "kasun dias", entity: lanka })).toBe("Kasun Dias is already in People. Check this is someone new");
+    const [dept] = await db.tx((tx) => tx.execute(sql`select department from hr.employment e join hr.person p on p.id = e.person_id where p.name = 'Nimal Silva' order by e.starts_on desc limit 1`));
+    const warn = { field: "name", message: `Nimal Silva is already in People (Tech lead, ${String(dept.department)}). Check this is someone new.` };
+    expect(await sameNameWarning(await db.as("sahan"), { name: "nimal SILVA" })).toEqual(warn);
+    expect((await addPersonCard(await db.as("sahan"), { name: "Nimal Silva" })).form!.warn).toEqual(warn);
+    expect(await sameNameWarning(await db.as("sahan"), { name: "Nimal Perera" })).toBeUndefined();
     const r = AddPersonInput.safeParse({ name: "N", title: "QA engineer", department: "Engineering", entity: lanka });
     expect(r.success ? "" : r.error.issues[0].message).toBe("Enter their full name");
   });

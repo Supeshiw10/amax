@@ -31,7 +31,8 @@ page itself: it all happens in the Ask amax chat panel on the right.
   person, Whose probation ends this month?, Show this quarter's joiners, Who reports to me?
 - **Step 3, the Add person card:** the **Add a person** chip, or the page's **Add person** button, shows the card in the
   chat. It has:
-  - A name warning when the name already exists.
+  - A name warning under Name when the name already exists, with the existing person's role and department; the summary
+    card repeats it above Confirm.
   - Typeahead for Role (ending "+ Add new role"), Department (ending "+ Add new department") and Reporting manager
     ("Maya Fernando · Delivery manager"). Focusing an empty one shows its whole list, scrollable.
   - Company email (optional) under More details, with the hint "Links their amax sign-in. You can add it later."
@@ -84,7 +85,11 @@ page itself: it all happens in the Ask amax chat panel on the right.
    - Working region is two pills, Sri Lanka and Australia, one for each legal entity.
 5. **AC-5** Each field is checked as it changes. A missing or invalid value shows a plain message under that field
    saying what to fix.
-   - A name that matches an existing person shows a warning that doesn't block the add.
+   - A name that matches an existing person, ignoring case, shows a warning under Name as soon as it is typed:
+     "⚠ Nimal Silva is already in People (Tech lead, Engineering). Check this is someone new." It names the existing
+     person's role and department so they can be told apart. It stays while other fields have problems, and it never
+     blocks the add (B1).
+   - The summary card repeats the same warning above **Confirm**.
    - The card's **Add <name>** button is enabled only when every required field is valid. The card also has
      **Cancel**.
 6. **AC-6** **Add <name>** saves nothing. It shows a summary card in the chat listing every answer: Name, Role,
@@ -262,7 +267,12 @@ Plan splits the tasks in this order:
   - A pick field focused while empty shows its whole list (it scrolls, and the active option stays in view); typing
     narrows it. Role ends with "+ Add new role".
   - Work email becomes "Company email (optional)" with a hint that is always shown, still under More details.
-  Files: modules/hr/chat-suggestions.ts, modules/hr/server/add-person-card.ts, packages/core/src/module.ts,
+  - B1: the same-name warning was a grey note below the card that went away whenever another field had a problem. A
+    tool's `warn` hook now returns a field warning on every check, shown in amber under that field and above Confirm on
+    the summary card, with the existing person's role and department. A name in the opening sentence warns at once.
+  Files: packages/chat/src/field-check.ts, packages/chat/src/engine.ts, modules/hr/server/add-person-options.ts,
+  modules/hr/mcp.ts, apps/web/components/chat/form-values.ts, apps/web/components/chat/FormConfirm.tsx,
+  apps/web/components/chat/FormReview.tsx, packages/ui/src/styles/chat.css, apps/web/tests/form-warn-205.test.ts, modules/hr/chat-suggestions.ts, modules/hr/server/add-person-card.ts, packages/core/src/module.ts,
   apps/web/components/chat/pick-items.ts, apps/web/components/chat/PickList.tsx, apps/web/components/chat/CardForm.tsx,
   apps/web/tests/form-pick-205.test.ts, apps/web/tests/hr-open-card-205.test.ts,
   modules/hr/tests/add-person-card-205.test.ts, .specclaw/mock/index.html

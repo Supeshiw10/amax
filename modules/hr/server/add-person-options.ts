@@ -29,9 +29,12 @@ export const personOptions = (v: Viewer) => readHr(v, async (tx): Promise<Person
     managers: managers.map((m) => ({ value: String(m.employee_no), label: String(m.name), ...(m.title ? { detail: String(m.title) } : {}) })) };
 });
 
-export const sameNameNote = (v: Viewer, name?: string) => !name?.trim() ? Promise.resolve(undefined) : readHr(v, async (tx) => {
-  const [p] = await tx.execute(sql`select name from hr.person where status <> 'left' and lower(name) = lower(${name.trim()}) limit 1`);
-  return p ? `${String(p.name)} is already in People. Check this is someone new` : undefined;
+export const sameNameWarning = (v: Viewer, a: { name?: string }) => !a.name?.trim() ? Promise.resolve(undefined) : readHr(v, async (tx) => {
+  const [p] = await tx.execute(sql`select p.name, p.title, emp.department from hr.person p ${employmentAt()}
+    where p.status <> 'left' and lower(p.name) = lower(${a.name!.trim()}) order by p.joined_on limit 1`);
+  if (!p) return undefined;
+  const about = [p.title, p.department].filter(Boolean).join(", ");
+  return { field: "name", message: `${String(p.name)} is already in People${about ? ` (${about})` : ""}. Check this is someone new.` };
 });
 
 function nextMonday(today: string) {

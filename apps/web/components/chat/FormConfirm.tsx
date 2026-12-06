@@ -61,7 +61,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
     else if (step.send === "cancel") onCancel();
   }
   if (form.review && stage === "summary") {
-    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} busy={busy}
+    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} warning={check.warn?.message} busy={busy}
       onEdit={() => go("edit")} onCancel={() => go("cancel")} onConfirm={() => go("confirm")} />;
   }
   return (
