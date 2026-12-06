@@ -62,6 +62,8 @@ page itself: it all happens in the Ask amax chat panel on the right.
    - Filling and checking the card makes no model call. A test counts the gateway calls while the card is edited.
    - Once a person is added, or the card is cancelled, an **Add another person** button under amax's message opens a new
      empty card the same way, with no model call.
+   - The chips show on every empty chat on `/hr`, including after **New conversation** and after closing and reopening
+     amax. A chat request that fails never leaves the chat stuck as busy.
 2. **AC-2** Role, Department and Reporting manager suggest matches as the user types, matching anywhere in the name.
    Typing "cul" suggests "People and Culture".
    - Focusing one while it is empty shows its whole list, which scrolls; typing narrows it.
@@ -274,7 +276,11 @@ Plan splits the tasks in this order:
     the summary card, with the existing person's role and department. A name in the opening sentence warns at once.
   - Add another person: a card's look may name `again` (a label, a tool and a prompt). Its receipt, done or cancelled,
     shows that button, which opens the tool's card through the same no-model path as the chip.
-  Files: apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/ConfirmCard.tsx,
+  - Chips missing: a chat request that threw (for example "Failed to find Server Action" while the dev server
+    rebuilds) left the chat marked busy, which hides the chips and skips the reset on reopen; a failed page read also
+    cleared them. Requests now always end busy, and a failed page read keeps the chips it had.
+  Files: apps/web/components/chat/while-busy.ts, apps/web/components/chat/Chat.tsx, apps/web/tests/chips-busy-205.test.ts,
+  apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/ConfirmCard.tsx,
   modules/hr/server/add-person-card.ts, apps/web/tests/add-another-205.test.ts, packages/chat/src/field-check.ts, packages/chat/src/engine.ts, modules/hr/server/add-person-options.ts,
   modules/hr/mcp.ts, apps/web/components/chat/form-values.ts, apps/web/components/chat/FormConfirm.tsx,
   apps/web/components/chat/FormReview.tsx, packages/ui/src/styles/chat.css, apps/web/tests/form-warn-205.test.ts, modules/hr/chat-suggestions.ts, modules/hr/server/add-person-card.ts, packages/core/src/module.ts,

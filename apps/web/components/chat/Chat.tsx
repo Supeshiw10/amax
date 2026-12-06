@@ -18,6 +18,7 @@ import { History } from "./History";
 import { SecretConfirm } from "./SecretConfirm";
 import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
+import { whileBusy } from "./while-busy";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
 import { PercentEdit } from "./PercentEdit";
@@ -150,7 +151,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     let live = true;
     // 073: what is pinned shapes the suggestions too (a pinned week offers its approve or remind).
     const pinned = pinsNow.current.filter((x) => !x.unavailable).map(({ tool, args }) => ({ tool, args }));
-    pageContext(pathname, userId, pinned).then((p) => { if (live) setPage(p); }, () => { if (live) setPage(null); });
+    pageContext(pathname, userId, pinned).then((p) => { if (live) setPage(p); }, () => undefined);
     return () => { live = false; };
   }, [open, signedIn, pathname, log.length, userId, pinsKey]);
 
@@ -259,11 +260,9 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     if (!message.trim() || busy) return;
     setText("");
     setHistory(null);
-    setBusy(true);
     setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
     const sent = withPins;
-    const r = await sendChat({ conversationId: convo.current, text: message, pins: sent, intentId: intent, path: pathname, as: userId });
-    setBusy(false);
+    const r = await whileBusy(setBusy, () => sendChat({ conversationId: convo.current, text: message, pins: sent, intentId: intent, path: pathname, as: userId }));
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
     // The pins as the turn read them: current labels, old pins moved onto ids (059).
@@ -325,9 +324,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   async function take(suggestionId: string) {
     if (busy) return;
     setHistory(null);
-    setBusy(true);
-    const r = await takeAction(convo.current, suggestionId, userId);
-    setBusy(false);
+    const r = await whileBusy(setBusy, () => takeAction(convo.current, suggestionId, userId));
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
     setLog((l) => [...l, { kind: "amax", text: r.text, tools: [], fresh: true }]);
@@ -337,10 +334,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   async function openTool(tool: string, message: string) {
     if (busy) return;
     setHistory(null);
-    setBusy(true);
     setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
-    const r = await openCardChat({ conversationId: convo.current, tool, text: message, as: userId });
-    setBusy(false);
+    const r = await whileBusy(setBusy, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
     fields.current = r.pending.flatMap((p) => p.fields);
