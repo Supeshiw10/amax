@@ -20,6 +20,7 @@ import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
 import { whileBusy } from "./while-busy";
 import { readPage } from "./page-read";
+import { FILLABLE, firstEmpty, openFormCard } from "./open-card";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
 import { PercentEdit } from "./PercentEdit";
@@ -344,7 +345,19 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     setLog((l) => grouped([...l, { kind: "amax", text: r.reply, tools: [], fresh: true }, ...pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
     announce(pending.length ? "amax opened a card for you to fill in" : "amax replied");
   }
-  const openTool = (tool: string, message: string) => direct(message, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
+  function focusCard(id: string) {
+    const card = document.getElementById(`card-${id}`);
+    if (!card) return;
+    const target = firstEmpty(card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FILLABLE)) ?? card;
+    target.scrollIntoView({ block: "center", behavior: motion() });
+    target.focus({ preventScroll: true });
+    announce("This card is already open. Finish it or cancel it first.");
+  }
+  const openTool = (tool: string, message: string) => {
+    const already = openFormCard(log, tool);
+    if (already) { afterPaint(() => focusCard(already)); return Promise.resolve(); }
+    return direct(message, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
+  };
   const answerTool = (tool: string, args: Record<string, string>, message: string) => direct(message, () => answerChat({ conversationId: convo.current, tool, args, text: message, as: userId }));
 
   latest.current = { send, take, openTool, pins, signedIn };
@@ -469,7 +482,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
           <span key={pinKey(p)} className={p.unavailable ? "pinchip muted" : "pinchip"}><span>{p.label}</span><button type="button" aria-label={`Remove ${p.label} from chat`} onClick={() => setPins((x) => x.filter((y) => pinKey(y) !== pinKey(p)))}>×</button></span>
         ))}
       </div>
-      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
+      {signedIn && !busy && !text && page && !openFormCard(log) && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
       <form className="c-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {/* Enter sends; Shift+Enter starts a new line. */}
         <textarea ref={input} rows={1} value={text} onChange={(e) => { filled.current = null; setText(e.target.value); }}

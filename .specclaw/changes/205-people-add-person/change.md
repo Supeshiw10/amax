@@ -74,6 +74,9 @@ page itself: it all happens in the Ask amax chat panel on the right.
      empty card the same way, with no model call.
    - The chips show on every empty chat on `/hr`, including after **New conversation** and after closing and reopening
      amax. A chat request that fails never leaves the chat stuck as busy.
+   - While an Add person card is open (not yet confirmed or cancelled), the chips are hidden so the card has the chat's
+     full height; they come back once it is confirmed or cancelled, or the chat is empty. With a card open, the page's
+     **Add person** button opens no second card: it scrolls to the open one and focuses its first empty field.
 2. **AC-2** Role, Department and Reporting manager suggest matches as the user types, matching anywhere in the name.
    Typing "cul" suggests "People and Culture".
    - Focusing one while it is empty shows its whole list, which scrolls; typing narrows it.
@@ -304,7 +307,11 @@ Plan splits the tasks in this order:
     on purpose, so adding to Australia is refused by entity scope, as intended; Sahan is an unscoped Admin. The card now
     offers only the regions and departments the viewer may add to, the propose check refuses anything else under its
     field, and the service throws an `AddScopeError` (still a `ScopeError`, so 403 and "denied" stay) in plain words.
-  Files: apps/web/components/chat/page-read.ts, apps/web/tests/chips-page-read-205.test.ts,
+  - Demo prep: an open form card hides the chips, and asking for the same card again (the page's **Add person** button,
+    which works once chat is closed, since the open panel covers it) goes back to the open card and focuses its first
+    empty field instead of making a second one. The focus waits for the panel to open.
+  Files: apps/web/components/chat/open-card.ts, apps/web/tests/open-card-205.test.ts, apps/web/tests/e2e/one-card-205.spec.ts,
+  apps/web/components/chat/page-read.ts, apps/web/tests/chips-page-read-205.test.ts,
   apps/web/tests/e2e/chips-after-add.spec.ts, apps/web/playwright.config.ts, apps/web/playwright.auth.config.ts,
   modules/hr/server/add-scope.ts, modules/hr/server/add-person-options.ts, modules/hr/server/services.ts,
   modules/hr/tests/add-scope-205.test.ts, modules/hr/tests/records.test.ts, modules/hr/tests/add-person-205.test.ts,
