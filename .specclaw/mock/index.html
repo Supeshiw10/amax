@@ -4521,6 +4521,80 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   </div>
 </section>
 
+<section data-change="206-people-add-conversation" id="206-people-add-conversation" data-roles="admin hr" data-title="People: Add person, one question at a time" data-nav="no" data-icon="user" data-parent="001-amax-foundation-people">
+  <style>
+    [id="206-people-add-conversation"] .q-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+    [id="206-people-add-conversation"] .q-panel{border-radius:28px;background:var(--frame);box-shadow:0 20px 60px -24px rgba(40,30,110,.35),0 0 0 1px var(--line);padding:14px;font-size:13px}
+    [id="206-people-add-conversation"] .q-panel h2{font-size:15px;margin:0 0 4px}
+    [id="206-people-add-conversation"] .q-why{font-size:12px;margin:0 0 12px}
+    [id="206-people-add-conversation"] .q-me{margin:0 0 10px auto;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--violet-soft);width:fit-content}
+    [id="206-people-add-conversation"] .q-bot{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--sunken)}
+    [id="206-people-add-conversation"] .q-step{font-size:11px;color:var(--muted);float:right}
+    [id="206-people-add-conversation"] .q-card{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+    [id="206-people-add-conversation"] .q-f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+    [id="206-people-add-conversation"] .q-box{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+    [id="206-people-add-conversation"] .q-list{display:block;border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden}
+    [id="206-people-add-conversation"] .q-list span{display:block;padding:6px 10px}
+    [id="206-people-add-conversation"] .q-list .hi{background:var(--violet-soft)}
+    [id="206-people-add-conversation"] .q-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    [id="206-people-add-conversation"] .q-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    [id="206-people-add-conversation"] .q-pill.on{background:var(--violet-soft);border-color:var(--violet,#7B61FF);font-weight:600}
+    [id="206-people-add-conversation"] .q-sum{width:100%;border-collapse:collapse;margin-bottom:10px}
+    [id="206-people-add-conversation"] .q-sum th{text-align:left;font-weight:500;color:var(--muted);padding:5px 8px 5px 0;width:42%}
+    [id="206-people-add-conversation"] .q-sum td{padding:5px 0;font-weight:600}
+    [id="206-people-add-conversation"] .q-btns{display:flex;flex-wrap:wrap;gap:8px}
+  </style>
+
+  <h1>People: Add person, one question at a time</h1>
+  <p class="lede">206: in the Ask amax chat on /hr, amax asks only for what it doesn't have, one question at a time. Each question uses the 205 card's own control and checks. Fictional data.</p>
+
+  <div class="q-row">
+    <div class="q-panel">
+      <h2>1 · A question with 205's typeahead</h2>
+      <p class="q-why muted">Same control and checks as the card's Department field.</p>
+      <div class="q-me">Add a person</div>
+      <div class="q-bot">Let's add them. I'll ask one thing at a time.</div>
+      <div class="q-card">
+        <span class="q-step">3 of 7</span>
+        <div class="q-f"><span>Which department are they joining?</span><span class="q-box">cul|</span>
+          <span class="q-list" role="listbox" aria-label="Departments"><span class="hi">People and Culture</span><span>+ Add new department</span></span></div>
+      </div>
+      <div class="q-pills"><span class="q-pill">Fill it all at once</span><span class="q-pill">Cancel</span></div>
+    </div>
+
+    <div class="q-panel">
+      <h2>2 · Probation end date</h2>
+      <p class="q-why muted">Asked only after Probation is picked. 205's chips, counted from the start date (Jan 5).</p>
+      <div class="q-me">Probation</div>
+      <div class="q-card">
+        <span class="q-step">5 of 7</span>
+        <div class="q-f"><span>When does their probation end?</span>
+          <div class="q-pills"><span class="q-pill">3 months · Apr 5</span><span class="q-pill on">6 months · Jul 5</span><span class="q-pill">1 year · Jan 5</span></div>
+          <span class="q-box" style="margin-top:8px">2027-07-05</span></div>
+      </div>
+      <div class="q-pills"><span class="q-pill">Fill it all at once</span><span class="q-pill">Cancel</span></div>
+    </div>
+
+    <div class="q-panel">
+      <h2>3 · The summary</h2>
+      <p class="q-why muted">205's summary. Only Confirm saves. Edit opens the 205 card.</p>
+      <div class="q-card">
+        <table class="q-sum">
+          <tr><th>Name</th><td>Nimal Perera</td></tr>
+          <tr><th>Role</th><td>QA engineer</td></tr>
+          <tr><th>Department</th><td>People and Culture</td></tr>
+          <tr><th>Start date</th><td>Jan 5, 2027</td></tr>
+          <tr><th>Contract type</th><td>Probation</td></tr>
+          <tr><th>Probation end date</th><td>Jul 5, 2027</td></tr>
+          <tr><th>Reporting manager</th><td>Maya Fernando · Delivery manager</td></tr>
+          <tr><th>Working region</th><td>Sri Lanka</td></tr>
+        </table>
+        <div class="q-btns"><button class="btn">Edit</button><button class="btn">Cancel</button><button class="btn primary">Confirm</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= 108 Connect GitHub ================= -->
 <section data-change="108-connect-github" id="108-connect-github" data-roles="all" data-title="Git accounts" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>Git accounts</h1>
