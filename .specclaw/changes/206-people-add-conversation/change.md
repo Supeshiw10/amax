@@ -91,4 +91,36 @@ Three chat screens on `/hr`. The People page itself doesn't change.
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
 
+**Verdict:** FAIL — only the size gate. Every AC passes; `specclaw-verify size` exits 1 because 206 is stacked on 205
+(1115 lines against origin/main, 1010 of them 205's, which has its own waiver). 206's own diff against
+`specclaw/205-people-add-person` is +113 / −20 production lines. Waiting on the product owner for a `Size waiver:` line.
+
+- AC-1: pass — `apps/web/tests/add-conversation-206.test.ts` AC1 (amax's opening line, first question Name, 1 of 7, zero model calls); e2e `add-conversation-206.spec.ts` in Edge.
+- AC-2: pass — `apps/web/tests/ask-step-206.test.ts` AC2 (order, probation end only after Probation, email never asked).
+- AC-3: pass — `apps/web/tests/form-question-206.test.ts` AC3 (text, typeahead, probation chips from the 205 card).
+- AC-4: pass — `form-question-206.test.ts` AC4 (a wrong answer blocks Next; the same-name warning doesn't).
+- AC-5: pass — `ask-step-206.test.ts` AC5 (Found skipped, Needs confirmation flagged, all Found goes to the summary).
+- AC-6: pass — `form-question-206.test.ts` AC6 (Fill it all at once opens the card with the answers so far).
+- AC-7: pass — `add-conversation-206.test.ts` AC7 (answers and Cancel add nobody; Confirm adds once, probation saved); e2e reaches the summary and Confirm by keyboard.
+- AC-8: pass — `add-conversation-206.test.ts` (a provider that throws, zero calls through a whole add).
+- AC-9: pass — e2e: a second Add person returns to the open question (one `form.cq`), focus moves to each control, keyboard only, axe clean in light and dark.
+- AC-10: pass — `hr-open-card-205.test.ts`, `one-card-205.spec.ts`, `chips-after-add.spec.ts` updated; every other 205 test unchanged and passing.
+
+Fixed during build/verify: Enter while a check ran did nothing (Next now waits for the check); a pick question kept
+the previous question's text (each question gets a fresh control); the 206 spec was on both e2e sides (154's test).
+
+Commands (DATABASE_MIGRATE_URL set to the dev server; tests use throwaway `amax_test_*` databases and `amax_e2e`):
+- vitest per package: core 194/195 (exit 1 — `ac5-adapters`, the Windows backslash path check, fails on 205's base too); chat 69/69; hr 111/111; web 476/477 before the 154 fix, then `e2e-configs-154` 42/42.
+- `pnpm lint` exit 0. `pnpm --filter @amax/web build` exit 0.
+- Playwright in Edge against `next start` on 3501 (`global-auth.ts` run by hand on Windows): 4/4 — `one-card-205`, `people-205`, `add-conversation-206`, `chips-after-add`.
+- `specclaw-preset-check .` exit 1 for the repo; none on a line 206 added, no touched file over 80 lines.
+- `specclaw-quality-scan . --gate`: not_run (exit 126, "jq: Argument list too long" on Windows).
+- `specclaw-verify size .specclaw 206-people-add-conversation`: "size cap: 1115 production lines against origin/main @ 486c06a352 is over the 400-line cap." exit 1.
+- Review: specclaw-review not installed; the suggestion helper printed its install tip.
+- Local `amax` database checked read-only: 202 People records (14 Left), unchanged.
+
+Screenshots: `shots/app.png` (first question), `shots/app-question-2.png`, `shots/app-question-2-dark.png`, `shots/mock.png`.
+They match mock section 206 (opening line, one question, n of 7, the 205 control, earlier answers above); the step
+count sits above the question instead of beside it.
+
 Quality: not_run — specclaw-quality-scan stops with "jq: Argument list too long" on Windows, so the build refactor step had nothing to act on.
