@@ -90,3 +90,5 @@ Three chat screens on `/hr`. The People page itself doesn't change.
 <!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
+
+Quality: not_run — specclaw-quality-scan stops with "jq: Argument list too long" on Windows, so the build refactor step had nothing to act on.
