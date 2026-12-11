@@ -7,7 +7,7 @@ import { applyViewAs, installAuthorizer, setGrants, setViewerScopeResolvers, vie
 import { authFixtures } from "@amax/auth/fixtures";
 import { configureAi } from "@amax/ai";
 import { fakeProvider } from "@amax/ai/fake";
-import { answerChip, CARD_OPENED, checkCardEdits, openCard } from "@amax/chat";
+import { answerChip, checkCardEdits, openCard } from "@amax/chat";
 import { createRegistry, type Registry } from "@amax/mcp";
 import { loadFixtures, lumen } from "@amax/testing";
 import hr from "@amax/hr/module";
@@ -48,7 +48,8 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
     expect((await pageInfo([hr], registry, pm, "/hr"))!.suggestions.map((s) => s.label)).not.toContain("Add a person");
     await expect(openCard(app, registry, pm, { tool: "add_person", text: "Add a person" })).rejects.toThrow(/can't be opened/);
     const opened = await openCard(app, registry, maya, { tool: "add_person", text: "Add a person" });
-    expect(opened.reply).toBe(CARD_OPENED);
+    expect(opened.reply).toBe("Let's add them. I'll ask one thing at a time.");
+    expect(opened.pending[0].form!.ask?.open).toBe(true);
     const card = opened.pending[0];
     expect(card.form!.fields.map((f) => f.label)).toEqual(["Name", "Role", "Department", "Start date", "Contract type", "Probation end date", "Reporting manager", "Working region", "Company email (optional)"]);
     const check = (edits: Record<string, string>) => checkCardEdits(app, registry, maya, opened.conversationId, card.id, edits);

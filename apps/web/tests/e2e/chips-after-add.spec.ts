@@ -10,6 +10,7 @@ test("205 AC1 the People chips are back after adding someone, closing amax and o
   await page.getByRole("button", { name: /Ask amax/i }).click();
   await expect(chips).toContainText(CHIPS);
   await chat.getByRole("button", { name: "Add a person" }).click();
+  await chat.getByRole("button", { name: "Fill it all at once" }).click();
   await chat.getByLabel("Name").fill("Chip Return Person");
   for (const [label, text] of [["Role", "QA engineer"], ["Department", "Engineering"], ["Reporting manager", "Nimal"]]) {
     const box = chat.getByRole("combobox", { name: label });

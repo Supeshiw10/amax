@@ -9,12 +9,14 @@ test("205 AC1 an open Add person card hides the chips, a second Add person goes 
   await expect(chips).toBeVisible();
   await chat.getByRole("button", { name: "Add a person" }).click();
   await chat.getByLabel("Name").fill("Only One Card");
+  await chat.getByLabel("Name").press("Enter");
+  await expect(chat.getByText("What's their role?")).toBeVisible();
   await expect(chips).toHaveCount(0);
   await chat.getByRole("button", { name: "Close chat" }).click();
   await page.locator("main").getByRole("button", { name: "Add person" }).click();
   await expect(chat).toHaveClass(/open/);
-  await expect(chat.getByLabel("Name")).toHaveCount(1);
-  await expect(chat.getByLabel("Name")).toHaveValue("Only One Card");
+  await expect(chat.locator("form.cq")).toHaveCount(1);
+  await expect(chat.locator(".cq-said")).toContainText("Only One Card");
   await expect(chat.getByRole("combobox", { name: "Role" })).toBeFocused();
   await chat.getByRole("button", { name: "Cancel" }).click();
   await expect(chips).toBeVisible();

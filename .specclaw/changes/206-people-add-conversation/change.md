@@ -78,11 +78,11 @@ Three chat screens on `/hr`. The People page itself doesn't change.
 - [x] `T2` — Add person opens as questions: the opening line, then the first question, no model call; summary and Confirm as 205; one add at a time (AC-1, AC-7, AC-8, AC-9)
   Files: packages/chat/src/engine.ts, modules/hr/server/add-person-card.ts, apps/web/tests/add-conversation-206.test.ts
   Depends: T1
-- [ ] `T3` — 205's tests follow the question-first add (AC-10)
-  Files: apps/web/tests/hr-open-card-205.test.ts, modules/hr/tests/add-person-card-205.test.ts, apps/web/tests/e2e/one-card-205.spec.ts, apps/web/tests/e2e/chips-after-add.spec.ts
+- [x] `T3` — 205's tests follow the question-first add (AC-10)
+  Files: apps/web/tests/hr-open-card-205.test.ts, apps/web/tests/e2e/one-card-205.spec.ts, apps/web/tests/e2e/chips-after-add.spec.ts
   Depends: T2
 - [ ] `T4` — A whole add by questions in the browser, keyboard only, with axe in light and dark (AC-1, AC-7, AC-9)
-  Files: apps/web/tests/e2e/add-conversation-206.spec.ts, apps/web/playwright.auth.config.ts
+  Files: apps/web/tests/e2e/add-conversation-206.spec.ts, apps/web/playwright.auth.config.ts, apps/web/components/chat/FormQuestion.tsx
   Depends: T3
 
 ## Verify
