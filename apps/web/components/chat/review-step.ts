@@ -1,14 +1,14 @@
 import type { CardField, CardForm } from "@amax/core";
 import { shownFields } from "./form-when";
 
-export type Stage = "form" | "summary";
-export type Press = "add" | "edit" | "cancel" | "confirm";
+export type Stage = "ask" | "form" | "summary";
+export type Press = "add" | "edit" | "fill" | "cancel" | "confirm";
 export type Step = { stage: Stage; send?: "confirm" | "cancel" };
 
 export function press(form: CardForm, stage: Stage, button: Press): Step {
   if (button === "cancel") return { stage, send: "cancel" };
-  if (button === "edit") return { stage: "form" };
-  if (button === "add" && form.review && stage === "form") return { stage: "summary" };
+  if (button === "edit" || button === "fill") return { stage: "form" };
+  if (button === "add" && form.review && stage !== "summary") return { stage: "summary" };
   return { stage, send: "confirm" };
 }
 

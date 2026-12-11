@@ -7,12 +7,13 @@ import { CHECK_FAILED } from "@amax/chat/field-check";
 import { CardForm } from "./CardForm";
 import { checkResultOf, confirmLabel, edited, fill, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
 import { FormReview } from "./FormReview";
+import { FormQuestion } from "./FormQuestion";
+import { startStage } from "./ask-step";
 import { missingRequired } from "./form-when";
 import { press, summaryLines, type Press, type Stage } from "./review-step";
 
 type Props = {
-  form: Form; input: Record<string, unknown>; fallback: string; busy: boolean; note?: string; field?: string;
-  onConfirm: (edits: Edits) => void; onEdit: () => void; onCancel: () => void; onCheck: (edits: Edits) => Promise<FieldCheck>;
+  form: Form; input: Record<string, unknown>; fallback: string; busy: boolean; note?: string; field?: string; onConfirm: (edits: Edits) => void; onEdit: () => void; onCancel: () => void; onCheck: (edits: Edits) => Promise<FieldCheck>;
 };
 const CHECK_MS = 8000;
 const timed = (p: Promise<FieldCheck>) => Promise.race([p, new Promise<FieldCheck>((ok) => setTimeout(() => ok(CHECK_FAILED), CHECK_MS))]).catch(() => CHECK_FAILED);
@@ -24,17 +25,15 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   const [verified, setVerified] = useState(false);
   const [info, setInfo] = useState<string | undefined>(form.note);
   const [shown, setShown] = useState(note);
-  const [checking, setChecking] = useState(false), [stage, setStage] = useState<Stage>("form");
+  const [checking, setChecking] = useState(false), [stage, setStage] = useState<Stage>(() => startStage(form, values));
   const typed = useRef<Set<string> | null>(null);
   typed.current ??= startTyped(form, values);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const asked = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null), asked = useRef(0);
   if (note !== shown) {
     setShown(note);
     const r = refusalOf(form, note, field);
     if (note) { setCheck(r.check); setNotice(r.notice); setVerified(false); }
   }
-
   function ask(next: Values) {
     if (timer.current) clearTimeout(timer.current);
     const n = ++asked.current;
@@ -57,9 +56,9 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   function go(button: Press) {
     const step = press(form, stage, button);
     setStage(step.stage);
-    if (step.send === "confirm") onConfirm(edited(form, values));
-    else if (step.send === "cancel") onCancel();
+    if (step.send === "confirm") onConfirm(edited(form, values)); else if (step.send === "cancel") onCancel();
   }
+  if (stage === "ask") return <FormQuestion form={form} values={values} check={check} verified={verified} checking={checking} busy={busy} onValue={onValue} onDone={() => go("add")} onFill={() => go("fill")} onCancel={() => go("cancel")} />;
   if (form.review && stage === "summary") {
     return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} warning={check.warn?.message} busy={busy}
       onEdit={() => go("edit")} onCancel={() => go("cancel")} onConfirm={() => go("confirm")} />;

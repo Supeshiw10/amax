@@ -30,7 +30,7 @@ function TextField({ field, values, error, ok, disabled, onValue }: { field: Ext
 
 const labelOf = (fields: CardField[], name?: string) => fields.find((f) => f.name === name)?.label;
 
-function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
+export function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
   const warning = props.check.warn?.field === props.field.name ? props.check.warn.message : undefined;
   return <>{control(props)}{warning && <p className="cf-warn" role="status">⚠ {warning}</p>}</>;
 }

@@ -236,3 +236,10 @@ body.picking .pinnable:hover{outline:2px dashed var(--violet);outline-offset:2px
 .filecard-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .filecard-text small{color:var(--ink-3);font-size:12.5px}
 .filecard .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.cq{display:flex;flex-direction:column;gap:10px}
+.cq-said{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cq-said div{display:flex;gap:8px;align-items:baseline;max-width:90%;padding:6px 12px;border-radius:14px;background:color-mix(in srgb,var(--violet) 12%,var(--card))}
+.cq-said dt{font-size:12px;color:var(--ink-2);margin:0}
+.cq-said dd{margin:0;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.cq-step{margin:0;font-size:12px;font-weight:600;color:var(--ink-2)}
+.cq-ask{margin:0;font-size:15px;font-weight:600;color:var(--ink)}

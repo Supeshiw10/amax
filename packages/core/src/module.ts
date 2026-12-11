@@ -129,7 +129,9 @@ export type CardField =
   | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number; when?: { field: string; value: string } };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
 export type FieldWarning = { field: string; message: string };
-export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string }; required?: string[]; warn?: FieldWarning };
+export type FieldStatus = "found" | "confirm" | "missing";
+export type CardAsk = { questions: Record<string, string>; lead?: string; status?: Record<string, FieldStatus>; open?: boolean };
+export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string }; required?: string[]; warn?: FieldWarning; ask?: CardAsk };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };
 
 export type McpToolDef = {
