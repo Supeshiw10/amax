@@ -75,8 +75,8 @@ Three chat screens on `/hr`. The People page itself doesn't change.
 
 - [x] `T1` — Question step on chat form cards: one field at a time with the card's own control and checks, n of 7, Fill it all at once, a draft's statuses (AC-2, AC-3, AC-4, AC-5, AC-6)
   Files: packages/core/src/module.ts, apps/web/components/chat/review-step.ts, apps/web/components/chat/FormQuestion.tsx, apps/web/components/chat/FormConfirm.tsx, apps/web/components/chat/CardForm.tsx, packages/ui/src/styles/chat.css, apps/web/tests/ask-step-206.test.ts, apps/web/tests/form-question-206.test.ts
-- [ ] `T2` — Add person opens as questions: the opening line, then the first question, no model call; summary and Confirm as 205; one add at a time (AC-1, AC-7, AC-8, AC-9)
-  Files: packages/chat/src/engine.ts, modules/hr/server/add-person-card.ts, apps/web/components/chat/Chat.tsx, modules/hr/tests/add-conversation-206.test.ts
+- [x] `T2` — Add person opens as questions: the opening line, then the first question, no model call; summary and Confirm as 205; one add at a time (AC-1, AC-7, AC-8, AC-9)
+  Files: packages/chat/src/engine.ts, modules/hr/server/add-person-card.ts, apps/web/tests/add-conversation-206.test.ts
   Depends: T1
 - [ ] `T3` — 205's tests follow the question-first add (AC-10)
   Files: apps/web/tests/hr-open-card-205.test.ts, modules/hr/tests/add-person-card-205.test.ts, apps/web/tests/e2e/one-card-205.spec.ts, apps/web/tests/e2e/chips-after-add.spec.ts

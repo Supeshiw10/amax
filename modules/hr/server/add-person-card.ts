@@ -35,6 +35,11 @@ export async function refuseAdd(v: Viewer, a: Partial<AddPerson>) {
   if (problem) throw new ToolError(problem.message, "invalid_input", problem.field);
 }
 
+const ASK = { lead: "Let's add them. I'll ask one thing at a time.", questions: {
+  name: "What's their full name?", title: "What's their role?", department: "Which department are they joining?", joinedOn: "When do they start?",
+  onProbation: "Are they permanent or on probation?", probationEndsOn: "When does their probation end?",
+  managerEmployeeNo: "Who will they report to?", entity: "Which region will they work in?" } };
+
 const options = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 
 export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<ToolCard> {
@@ -61,7 +66,7 @@ export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<T
     form: {
       fields, required: REQUIRED, optional: { label: "More details", fields: ["workEmail"] },
       confirm: { label: "Add {name}", unless: { field: "name", label: "Add person" } },
-      review: { title: "Add {name}?", lead: "Check the details before I add {name}." },
+      review: { title: "Add {name}?", lead: "Check the details before I add {name}." }, ask: ASK,
       ...(note ? { note } : {}), ...(warn ? { warn } : {}),
     },
   };

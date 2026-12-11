@@ -110,16 +110,19 @@ export async function askFirst(db: Db, viewer: Viewer, opts: { conversationId?: 
 
 export const CARD_OPENED = "Fill in the card. Nothing is saved until you confirm.";
 export type OpenedCard = { conversationId: string; reply: string; pending: PendingAction[] };
+const asking = (a: PendingAction): PendingAction => (a.form?.ask ? { ...a, form: { ...a.form, ask: { ...a.form.ask, open: true } } } : a);
 export const openCard = (db: Db, registry: Registry, viewer: Viewer, opts: { conversationId?: string; tool: string; text: string }): Promise<OpenedCard> =>
   withTrace(traceFor(viewer), async () => {
     const t = registry.toolsFor(viewer).find((x) => x.name === opts.tool && x.scope === "write" && x.card && x.draft);
     if (!t) throw new ToolError(`${opts.tool} can't be opened as a card`, "forbidden");
     const p = await proposeWrite(t, viewer, {});
     if ("refused" in p) throw new Error(p.refused.note);
+    const action = asking(p.action);
+    const reply = action.form?.ask?.lead ?? CARD_OPENED;
     const convo = await load(db, viewer, opts.conversationId);
-    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: CARD_OPENED }] }],
-      pending: [p.action], title: titleFrom(opts.text), pins: [] });
-    return { conversationId: convo.id, reply: CARD_OPENED, pending: [p.action] };
+    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
+      pending: [action], title: titleFrom(opts.text), pins: [] });
+    return { conversationId: convo.id, reply, pending: [action] };
   });
 
 export type Answered = { conversationId: string; reply: string };
