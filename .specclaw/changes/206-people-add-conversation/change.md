@@ -81,7 +81,7 @@ Three chat screens on `/hr`. The People page itself doesn't change.
 - [x] `T3` — 205's tests follow the question-first add (AC-10)
   Files: apps/web/tests/hr-open-card-205.test.ts, apps/web/tests/e2e/one-card-205.spec.ts, apps/web/tests/e2e/chips-after-add.spec.ts
   Depends: T2
-- [ ] `T4` — A whole add by questions in the browser, keyboard only, with axe in light and dark (AC-1, AC-7, AC-9)
+- [x] `T4` — A whole add by questions in the browser, keyboard only, with axe in light and dark (AC-1, AC-7, AC-9)
   Files: apps/web/tests/e2e/add-conversation-206.spec.ts, apps/web/playwright.auth.config.ts, apps/web/components/chat/FormQuestion.tsx
   Depends: T3
 
