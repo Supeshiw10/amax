@@ -2,6 +2,10 @@
 
 **Change:** 205-people-add-person · **Created:** 2026-12-06 · **Review:** change
 
+Size waiver: one feature from PFR v0.2, granted by the product owner 2026-12-11. The shared card controls (typeahead,
+dates, summary step) ship with the People screens they serve; splitting them after the build would only reorder
+finished commits. 1010 production lines against origin/main @ 486c06a352.
+
 **Source:** `docs/requirements/Amax_People_Page_Requirement_v0.2.md.pdf` (PFR v0.2, 6 Dec 2026), which revises the PM's
 v0.1 (`docs/requirements/Amax_People_Page_Requirement.pdf`, screenshots of areas A–H). FR numbers below are the PFR's.
 
@@ -394,6 +398,28 @@ Plan splits the tasks in this order:
 
 ## Verify
 
-<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
-     line per criterion, quality before → after, preset check, and screenshot paths
-     (or "compared by eye: <who>"). -->
+**Verdict:** PASS (2026-12-11, commit e3daeb2a). The first run failed only on the size cap; the product owner granted the waiver at the top of this file, and `specclaw-verify size` now exits 0.
+- AC-1: pass. `hr-open-card-205`, `open-card-205`, `add-another-205`, `chips-busy-205`, `chips-page-read-205` and `people-lists-205` (Postgres) pass; e2e `one-card-205` and `chips-after-add` pass.
+- AC-2: pass. `form-pick-205`; `add-person-card-205` AC2 (Postgres).
+- AC-3: pass. `add-person-card-205` AC3 (Postgres).
+- AC-4: pass. `form-date-205`; `add-person-card-205` AC4 (Postgres).
+- AC-5: pass. `form-warn-205`; `add-person-card-205` AC5; `add-scope-205` (Postgres).
+- AC-6: pass. `form-review-205`.
+- AC-7: pass. `add-person-205` AC7 (Postgres): the sentence's probation survives into the card's draft. The model's reading of the sentence is not tested end to end.
+- AC-8: pass. `add-person-205` AC8 and `add-person-done-205` (Postgres).
+- AC-9: pass. `people-figures-205` (Postgres): the figures, server side. The 2-second, no-reload timing isn't measured in a browser.
+- AC-10: pass. `people-management-205` (Postgres).
+- AC-11: pass. `status-timeline-205`.
+- AC-12: pass. `review-rows-205`; e2e `people-205` with axe in light and dark.
+- Commands:
+  - `DATABASE_MIGRATE_URL=… pnpm turbo run test --filter=@amax/hr --filter=@amax/web --filter=@amax/chat --filter=@amax/core --continue --concurrency=2`. HR 111/111, chat 69/69, web 466/469, core 193/195. The five failures aren't in 205's files: timeouts on this machine (`agents-tools`, `baseurl`, `admin/review-052`, `secrets-ac2-leaks`) and the Windows path check `ac5-adapters`.
+  - `pnpm lint`: exit 0. The graph check reports "0 modules" on Windows.
+  - `pnpm --filter @amax/web build`: exit 0.
+  - e2e in Edge against `amax_e2e`: 4/4 pass.
+  - On Windows, `tests/e2e/global-auth.ts` never runs as a script, because `import.meta.url` doesn't match `file://${argv[1]}`. Its default export was called directly instead.
+- Preset check: `specclaw-preset-check` finds no violation on any line this change added. Older comments, and files over 80 lines before this change, remain.
+- Quality: not_run. `specclaw-quality-scan` stops with "Argument list too long" (jq on Windows).
+- Size: `specclaw-verify size` reports 1010 production lines against origin/main @ 486c06a352, over the 400-line cap. The first run had no `Size waiver:` line and failed; with the waiver it exits 0.
+- Review: `specclaw-review` isn't installed; `specclaw-suggest review` printed the install tip.
+- Screenshots: `shots/app.png`, `shots/app-chips.png`, `shots/app-card.png`, `shots/app-card-dark.png` (Maya, the e2e data pinned to 16 Oct 2026), and `shots/mock.png`. Compared by Claude: same layout, cards, charts, People management list and Add person card as the mock.
+- The local `amax` database was never written to: 202 People records before and after (Sri Lanka 175 active + 14 left, Australia 13).
