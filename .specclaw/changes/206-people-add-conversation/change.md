@@ -5,6 +5,10 @@
 **Source:** `docs/requirements/amax_PRD_People_v1.3.md`, Part A: FR-04.3, FR-05, FR-06 (summary and Confirm) and FR-08
 (no letter, "Fill it all at once", AI off). Decisions D6 and D7. Stacked on 205 (branch `specclaw/205-people-add-person`).
 
+Size waiver: granted by the product owner 2026-12-11. 206 is stacked on 205, and the size check against origin/main
+includes 205's already-waived production lines. 206's own diff against the 205 branch is +114 / −21 production lines (+113 / −20 before the e2e config fix),
+within the 400-line limit.
+
 ## Problem
 
 205 shows every Add person field at once on one card. The Architect asked for a conversation: amax asks only for what
@@ -91,9 +95,9 @@ Three chat screens on `/hr`. The People page itself doesn't change.
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
 
-**Verdict:** FAIL — only the size gate. Every AC passes; `specclaw-verify size` exits 1 because 206 is stacked on 205
-(1115 lines against origin/main, 1010 of them 205's, which has its own waiver). 206's own diff against
-`specclaw/205-people-add-person` is +113 / −20 production lines. Waiting on the product owner for a `Size waiver:` line.
+**Verdict:** PASS — every AC passes. The size gate passes with the product owner's waiver (2026-12-11): 206 is
+stacked on 205, so the count against origin/main (1115) includes 205's waived 1010 lines; 206's own diff against
+`specclaw/205-people-add-person` is +114 / −21 production lines. The first verify run had no waiver and was recorded FAIL.
 
 - AC-1: pass — `apps/web/tests/add-conversation-206.test.ts` AC1 (amax's opening line, first question Name, 1 of 7, zero model calls); e2e `add-conversation-206.spec.ts` in Edge.
 - AC-2: pass — `apps/web/tests/ask-step-206.test.ts` AC2 (order, probation end only after Probation, email never asked).
@@ -115,7 +119,8 @@ Commands (DATABASE_MIGRATE_URL set to the dev server; tests use throwaway `amax_
 - Playwright in Edge against `next start` on 3501 (`global-auth.ts` run by hand on Windows): 4/4 — `one-card-205`, `people-205`, `add-conversation-206`, `chips-after-add`.
 - `specclaw-preset-check .` exit 1 for the repo; none on a line 206 added, no touched file over 80 lines.
 - `specclaw-quality-scan . --gate`: not_run (exit 126, "jq: Argument list too long" on Windows).
-- `specclaw-verify size .specclaw 206-people-add-conversation`: "size cap: 1115 production lines against origin/main @ 486c06a352 is over the 400-line cap." exit 1.
+- `specclaw-verify size .specclaw 206-people-add-conversation`: "size cap: 1115 production lines against origin/main @ 486c06a352 is over the 400-line cap." exit 1; with the waiver, "…over the 400-line cap, with the waiver in …/change.md" exit 0.
+- Re-run after the waiver: `pnpm lint` exit 0; web 477/477; chat 69/69.
 - Review: specclaw-review not installed; the suggestion helper printed its install tip.
 - Local `amax` database checked read-only: 202 People records (14 Left), unchanged.
 
