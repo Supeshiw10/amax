@@ -190,3 +190,5 @@ The last pair's id is kept in `sessionStorage` (inside try/catch) so the next we
 <!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
+
+Quality: not_run (specclaw-quality-scan exit 126: jq "Argument list too long" on Windows, as in 206)
