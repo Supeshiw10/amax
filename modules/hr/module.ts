@@ -1,5 +1,5 @@
 import { declarePayload, defineModule } from "@amax/core";
-import { chatSuggestions } from "./chat-suggestions";
+import { chatSuggestions, chatWelcome } from "./chat-suggestions";
 import { EVENTS, personIdsForUser, reportUserIds, type PersonChanged, type PersonJoined, type PersonLeft } from "./contracts";
 import { hrFixtures } from "./fixtures";
 import { mcpTools, search } from "./mcp";
@@ -46,6 +46,7 @@ export default defineModule({
   viewerScopes: async (tx, user) => ({ reports: await reportUserIds(tx, user.userId) }),
   subjectIds: personIdsForUser,
   chatSuggestions,
+  chatWelcome,
   jobs: [statusDatesJob],
   // 035: outgoing webhooks send only declared fields (review 058).
   events: { emits: Object.values(EVENTS), payloads: {

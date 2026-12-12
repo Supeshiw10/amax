@@ -18,6 +18,7 @@ import { History } from "./History";
 import { SecretConfirm } from "./SecretConfirm";
 import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
+import { Welcome, welcomeText } from "./Welcome";
 import { whileBusy } from "./while-busy";
 import { readPage } from "./page-read";
 import { FILLABLE, firstEmpty, openFormCard } from "./open-card";
@@ -59,7 +60,7 @@ function Marked({ text, highlights, fields }: { text: string; highlights: Highli
 
 type SpeechCtor = new () => { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; start: () => void; stop: () => void };
 
-export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, voice, usage = null }: { open: boolean; fresh?: number; onClose: () => void; returnFocus: RefObject<HTMLButtonElement | null>; signedIn: boolean; userId?: string; voice: boolean; usage?: string | null }) {
+export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, name, voice, usage = null }: { open: boolean; fresh?: number; onClose: () => void; returnFocus: RefObject<HTMLButtonElement | null>; signedIn: boolean; userId?: string; name?: string; voice: boolean; usage?: string | null }) {
   const [log, setLog] = useState<Entry[]>([]);
   const [pins, setPins] = useState<Pin[]>([]);
   const router = useRouter();
@@ -420,6 +421,9 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     rec.start();
   }
 
+  const chips = signedIn && !busy && !text && page && !openFormCard(log) && page.suggestions.length > 0 ? <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} /> : null;
+  const welcome = signedIn && log.length === 0;
+
   return (
     <aside className={open ? "chat open" : "chat"} id="chat" aria-label="amax chat" inert={!open}>
       <header className="c-head">
@@ -431,6 +435,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
       {history && <History key={history.error ?? "list"} initial={history.items} error={history.error} onOpen={reopen} onNew={newChat} as={userId} />}
       <div className="c-log" hidden={history !== null} role="log" aria-live="polite" aria-label="Conversation" ref={logRef}>
         {!signedIn && <div className="m"><div className="b">Sign in to use amax chat.</div></div>}
+        {welcome && <Welcome page={page} name={name} chips={chips} />}
         {log.map((e, i) => {
           if (e.kind === "me") return <div key={i} data-i={i} className="m me"><div className="b"><Marked text={e.text} highlights={e.highlights} fields={fields.current} /></div></div>;
           if (e.kind === "amax") return (
@@ -482,12 +487,12 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
           <span key={pinKey(p)} className={p.unavailable ? "pinchip muted" : "pinchip"}><span>{p.label}</span><button type="button" aria-label={`Remove ${p.label} from chat`} onClick={() => setPins((x) => x.filter((y) => pinKey(y) !== pinKey(p)))}>×</button></span>
         ))}
       </div>
-      {signedIn && !busy && !text && page && !openFormCard(log) && <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} />}
+      {!welcome && chips}
       <form className="c-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {/* Enter sends; Shift+Enter starts a new line. */}
         <textarea ref={input} rows={1} value={text} onChange={(e) => { filled.current = null; setText(e.target.value); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); return; } toEnd(e.currentTarget); }}
-          onPointerDown={() => { filled.current = null; }} autoComplete="off" aria-label="Message amax" placeholder={signedIn ? "Type, or tap amax and talk" : "Sign in first"} disabled={!signedIn} />
+          onPointerDown={() => { filled.current = null; }} autoComplete="off" aria-label="Message amax" placeholder={signedIn ? welcomeText(page).placeholder : "Sign in first"} disabled={!signedIn} />
         <button className="c-send" type="submit" aria-label="Send" disabled={!signedIn || busy}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z" /></svg></button>
       </form>
       <div className="c-dock">

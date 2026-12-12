@@ -97,7 +97,8 @@ export type ToolService = { spec: { name: string } };
 
 /** `copy` (116): the card offers a Copy button for the value (a URL to paste elsewhere). */
 export type CardLine = { label: string; value: string; copy?: boolean };
-export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; send?: boolean; card?: boolean; answer?: Record<string, string>; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; send?: boolean; card?: boolean; answer?: Record<string, string>; icon?: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatWelcome = { assistant: string; intro: string; subject: string };
 /** 073: what chat offers for a pinned record, keyed by the pin's read tool: e.g. "Approve this timesheet" for a pinned week. */
 export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string }[]> };
 /**
@@ -312,6 +313,8 @@ export type ModuleManifest = {
   chatSuggestions?: ChatSuggestion[];
   /** Suggestions for a pinned record (073), shown before the page's own; same rule: only for tools the viewer may use. */
   pinSuggestions?: PinSuggestion[];
+  /** 209: chat's welcome on this module's pages: the assistant's name, its intro line and what the input asks about. */
+  chatWelcome?: ChatWelcome;
   /** A short label for a page's params in chat's header, e.g. "Week of Oct 12" for a week. */
   pageLabel?: (params: Record<string, string>) => string | null;
   jobs?: JobDef[];
