@@ -178,7 +178,7 @@ The last pair's id is kept in `sessionStorage` (inside try/catch) so the next we
 
 - [x] `T1` — The welcome screen: pill, robot, intro, "Try asking me…", restyled chips, placeholder and motion, shown on an empty conversation (AC-1, AC-5, AC-6, AC-7, AC-8, AC-9)
   Files: apps/web/components/chat/Welcome.tsx, packages/ui/src/components/MascotWave.tsx, packages/ui/src/styles/chat.css, apps/web/components/chat/Suggestions.tsx, apps/web/components/chat/Chat.tsx, apps/web/components/shell/Shell.tsx, packages/core/src/module.ts, apps/web/lib/page-context.ts, modules/hr/chat-suggestions.ts, modules/hr/module.ts, apps/web/tests/chat-welcome-209.test.ts
-- [ ] `T2` — The greeting: first name or "Hey there! 👋", time-of-day pairs, reopen from time-of-day + Reopen together, never the last pair, sessionStorage in try/catch, picked only after mount (AC-2, AC-3, AC-4)
+- [x] `T2` — The greeting: first name or "Hey there! 👋", time-of-day pairs, reopen from time-of-day + Reopen together, never the last pair, sessionStorage in try/catch, picked only after mount (AC-2, AC-3, AC-4)
   Files: apps/web/components/chat/greetings.ts, apps/web/components/chat/use-greeting.ts, apps/web/components/chat/Welcome.tsx, apps/web/tests/greetings-209.test.ts
   Depends: T1
 - [ ] `T3` — Browser check in Edge on the isolated amax_e2e database: welcome for Maya, five chips in order, Add a person starts 206's flow, History kept, reopen pair changes, mobile, reduced motion, axe light/dark, no hydration warning; then the full regression run (AC-10, AC-11)

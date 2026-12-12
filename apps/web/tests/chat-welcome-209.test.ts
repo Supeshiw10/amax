@@ -16,7 +16,7 @@ const time: PageInfo = { module: "time", page: "Team time", label: "Team time", 
 describe("209 chat welcome", () => {
   it("AC-1 the welcome reads pill, intro, then Try asking me and the chips; People has its own text, other pages their title, no page amax", async () => {
     const people = await pageInfo([hr as ModuleManifest], tools(["add_person", "people_lists"]), viewer, "/hr");
-    const html = renderToStaticMarkup(createElement(Welcome, { page: people, chips: createElement("ul", null, "chips") }));
+    const html = renderToStaticMarkup(createElement(Welcome, { page: people, open: false, chips: createElement("ul", null, "chips") }));
     expect(html.indexOf("People assistant")).toBeLessThan(html.indexOf("Your friendly People assistant. Ask me anything about your team, joiners, probation and more."));
     expect(html.indexOf("probation and more.")).toBeLessThan(html.indexOf("Try asking me…"));
     expect(html.indexOf("Try asking me…")).toBeLessThan(html.indexOf("<ul>chips</ul>"));

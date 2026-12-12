@@ -435,7 +435,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
       {history && <History key={history.error ?? "list"} initial={history.items} error={history.error} onOpen={reopen} onNew={newChat} as={userId} />}
       <div className="c-log" hidden={history !== null} role="log" aria-live="polite" aria-label="Conversation" ref={logRef}>
         {!signedIn && <div className="m"><div className="b">Sign in to use amax chat.</div></div>}
-        {welcome && <Welcome page={page} name={name} chips={chips} />}
+        {welcome && <Welcome key={fresh} page={page} name={name} open={open} chips={chips} />}
         {log.map((e, i) => {
           if (e.kind === "me") return <div key={i} data-i={i} className="m me"><div className="b"><Marked text={e.text} highlights={e.highlights} fields={fields.current} /></div></div>;
           if (e.kind === "amax") return (
