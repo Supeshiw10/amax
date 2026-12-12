@@ -181,7 +181,7 @@ The last pair's id is kept in `sessionStorage` (inside try/catch) so the next we
 - [x] `T2` — The greeting: first name or "Hey there! 👋", time-of-day pairs, reopen from time-of-day + Reopen together, never the last pair, sessionStorage in try/catch, picked only after mount (AC-2, AC-3, AC-4)
   Files: apps/web/components/chat/greetings.ts, apps/web/components/chat/use-greeting.ts, apps/web/components/chat/Welcome.tsx, apps/web/tests/greetings-209.test.ts
   Depends: T1
-- [ ] `T3` — Browser check in Edge on the isolated amax_e2e database: welcome for Maya, five chips in order, Add a person starts 206's flow, History kept, reopen pair changes, mobile, reduced motion, axe light/dark, no hydration warning; then the full regression run (AC-10, AC-11)
+- [x] `T3` — Browser check in Edge on the isolated amax_e2e database: welcome for Maya, five chips in order, Add a person starts 206's flow, History kept, reopen pair changes, mobile, reduced motion, axe light/dark, no hydration warning; then the full regression run (AC-10, AC-11)
   Files: apps/web/tests/e2e/chat-welcome-209.spec.ts, apps/web/playwright.auth.config.ts, apps/web/playwright.config.ts
   Depends: T1, T2
 
