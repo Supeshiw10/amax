@@ -6,6 +6,9 @@
 (Amax_People_Assistant_Onboarding_UI.png). Stacked on `feature/people-add-person` at `ec8809c5` (205 and 206).
 A UI change only: no new tool, no data, schema or permission change, no AI call.
 
+Size waiver: stacked on 205 and 206; 209's own diff is +230 / −20 production lines. Approved by the product owner
+2026-12-13.
+
 ## Problem
 
 An empty amax chat shows a bare log, a row of plain chips and "Type, or tap amax and talk". It doesn't greet the person,
@@ -190,5 +193,60 @@ The last pair's id is kept in `sessionStorage` (inside try/catch) so the next we
 <!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
+
+**Verdict:** PASS — every AC passes. The size gate passes with the product owner's waiver (2026-12-13). 209 is
+stacked on 205 and 206, so the count against origin/main (1339) includes their waived lines. 209's own diff against
+206's verify commit (`ec8809c5`) is +230 / −20 production lines.
+
+The first verify run had no waiver and was recorded FAIL on the size gate only. The re-run after the waiver, on the
+same code (`97fca70d`; only `.specclaw/` changed) gave:
+- size: exit 0
+- `pnpm lint`: exit 0
+- preset check: unchanged, 0 findings on lines 209 added
+
+- AC-1: pass — `chat-welcome-209.test.ts` AC1 (the order, People's pill and intro, `{page} assistant`, no page → "amax"); e2e `chat-welcome-209.spec.ts` checks the pill on /hr; `shots/app.png`.
+- AC-2: pass — `greetings-209.test.ts` AC2 (first name from the session, "Hey there! 👋" with none; no name in code); e2e greeting contains "Maya".
+- AC-3: pass — `greetings-209.test.ts` AC3 (band edges 04:59/05:00/11:59/12:00/17:59/18:00, reopen picks from the time group + Reopen, no repeat over 50 picks, throwing sessionStorage still picks); e2e reopen shows a different pair.
+- AC-4: pass — `greetings-209.test.ts` AC4 (server render has an empty `cw-hello`); e2e and the screenshot run record 0 hydration warnings.
+- AC-5: pass — `chat-welcome-209.test.ts` AC5 (the real `@amax/hr/module` chips, order, labels, actions, icons); `hr-open-card-205.test.ts` (`toMatchObject`, same labels, prompts, actions and order); e2e 5 chips in order.
+- AC-6: pass — e2e: sending "Who reports to me?" removes the welcome; Add a person starts 206's flow and the welcome and chips are gone; `add-conversation-206.spec.ts` and `chips-after-add.spec.ts` pass.
+- AC-7: pass — e2e: close and Ask amax again shows a new welcome, and History holds the earlier message.
+- AC-8: pass — `chat-welcome-209.test.ts` AC8 (placeholders); e2e placeholder on /hr; at 390×844 all 5 chips and the log's bottom ≤ the input's top; `shots/app-mobile.png`.
+- AC-9: pass — CSS motion only under `prefers-reduced-motion: no-preference`; e2e under reduced motion reads `animationName: none`.
+- AC-10: pass — e2e axe clean in light and dark, colour contrast on; emoji in an `aria-hidden` span; greeting announced once (`use-greeting.ts`); `shots/app-dark.png`.
+- AC-11: pass — no tool, schema or data change; no model call (welcome and chips are client and existing tools); every suite below passes except core's `ac5-adapters`, which is the same Windows path failure as on 205's and 206's base.
+
+Commands, run on `97fca70d`. `DATABASE_MIGRATE_URL` was the Postgres maintenance database. The tests created only
+throwaway `amax_test_*` databases, plus `amax_e2e`. The main `amax` database was not touched.
+- `pnpm lint`: exit 0.
+- `pnpm build`: exit 0. The build's copy of the mock (`apps/mock/public/mock/index.html`) was restored.
+- vitest, per package:
+  - web 484/484, exit 0
+  - chat 69/69
+  - hr 111/111
+  - ui 2/2
+  - core 194/195, exit 1: `ac5-adapters`, the Windows backslash path check, which fails on the base too
+- Playwright in Edge, against `next start` on 3501 with a freshly reset `amax_e2e`: 7/7.
+  - `one-card-205`
+  - `people-205`
+  - `suggestions` ×2
+  - `add-conversation-206`
+  - `chat-welcome-209`
+  - `chips-after-add`
+- During build, the regression set ran: 32/35. The 3 `delivery` failures came from chat.spec's proposal running first. On a fresh `amax_e2e`, with `amx.setup` and `delivery` only, all of them passed.
+- `specclaw-preset-check .`: exit 1 for the repo, but 0 of the 58 flagged lines in 209's files are lines 209 added. They are older comments, and `Chat.tsx` was already 501 lines before 209.
+- `specclaw-quality-scan . --gate`: not_run (exit 126, jq "Argument list too long" on Windows, as in 206).
+- `specclaw-verify size .specclaw 209-chat-welcome`, two runs:
+  - without the waiver: exit 1, "size cap: 1339 production lines against origin/main @ 486c06a352 is over the 400-line cap."
+  - with it: exit 0, "…over the 400-line cap, with the waiver in .specclaw/changes/209-chat-welcome/change.md".
+- Review: specclaw-review isn't installed, so no review loop has run. A fork PR's CI `review-gate` needs one for this change before it can merge.
+
+Screenshots:
+- `shots/app.png`: /hr light, Maya, evening
+- `shots/app-dark.png`
+- `shots/app-mobile.png`: 390×844, dark
+- `shots/mock.png`: mock section 209
+
+The app matches the mock: the pill, the robot, the greeting and its subtitle, the intro, "Try asking me…", the five icon pills in order, and the placeholder. The live greeting pair differs from the mock's examples, because it's picked from the table at run time.
 
 Quality: not_run (specclaw-quality-scan exit 126: jq "Argument list too long" on Windows, as in 206)
