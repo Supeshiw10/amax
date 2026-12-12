@@ -4595,6 +4595,259 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   </div>
 </section>
 
+<!-- ================= 209 Chat welcome ================= -->
+<section data-change="209-chat-welcome" id="209-chat-welcome" data-roles="all" data-title="Chat: a personal welcome" data-nav="no" data-icon="chat" data-parent="001-amax-foundation">
+  <style>
+    [id="209-chat-welcome"] .w9-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+    [id="209-chat-welcome"] .w9-cap{font-size:12px;color:var(--muted);margin:0 0 8px;max-width:380px}
+    [id="209-chat-welcome"] .w9-cap b{color:var(--ink)}
+    [id="209-chat-welcome"] .w9{--w9-violet:#7B61FF;--w9-soft:#ECE8FF;--w9-frame:#FBFBFE;--w9-card:#FFFFFF;--w9-ink:#1D1B2E;--w9-ink2:#5D5A73;--w9-ink3:#6A6681;--w9-line:#ECEAF4;--w9-line2:#DEDBEC;--w9-glow:#F1EDFF;
+      width:380px;height:640px;display:flex;flex-direction:column;background:var(--w9-frame);color:var(--w9-ink);border-radius:28px;overflow:hidden;
+      box-shadow:0 30px 80px -24px rgba(40,30,110,.42),0 0 0 1px var(--w9-line);font-size:13px}
+    [id="209-chat-welcome"] .w9.dark{--w9-violet:#9C88FF;--w9-soft:#2C2650;--w9-frame:#161527;--w9-card:#1E1C33;--w9-ink:#F1F0FA;--w9-ink2:#B6B3CC;--w9-ink3:#8E8AA8;--w9-line:#2B2945;--w9-line2:#3A3757;--w9-glow:#221E3F}
+    [id="209-chat-welcome"] .w9.phone .w9-body{overflow-y:auto}
+    [id="209-chat-welcome"] .w9.phone{width:300px;height:760px;border-radius:30px;box-shadow:0 0 0 8px #1D1B2E,0 24px 60px -20px rgba(40,30,110,.5)}
+    [id="209-chat-welcome"] .w9-head{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
+    [id="209-chat-welcome"] .w9-head .face{width:34px;height:34px}
+    [id="209-chat-welcome"] .w9-head b{display:block;font-size:15px}
+    [id="209-chat-welcome"] .w9-head small{color:var(--w9-ink3);font-size:12px}
+    [id="209-chat-welcome"] .w9-ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line);color:var(--w9-ink2)}
+    [id="209-chat-welcome"] .w9-ib:first-of-type{margin-left:auto}
+    [id="209-chat-welcome"] .w9-ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    [id="209-chat-welcome"] .w9-body{flex:1;overflow:hidden;padding:4px 16px 0;display:flex;flex-direction:column}
+    [id="209-chat-welcome"] .w9-hero{position:relative;border-radius:22px;padding:16px 16px 14px;background:radial-gradient(120% 90% at 100% 0%,var(--w9-glow),transparent 60%),linear-gradient(180deg,var(--w9-soft) -40%,transparent 80%)}
+    [id="209-chat-welcome"] .w9-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--w9-soft);color:var(--w9-violet);font-weight:600;font-size:12px}
+    [id="209-chat-welcome"] .w9-pill svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    [id="209-chat-welcome"] .w9-bot{position:absolute;right:8px;top:8px;width:92px;height:104px}
+    [id="209-chat-welcome"] .w9-hi{font-size:26px;line-height:1.15;font-weight:800;margin:12px 96px 4px 0;letter-spacing:-.01em}
+    [id="209-chat-welcome"] .w9-sub{font-size:16px;font-weight:700;color:var(--w9-violet);margin:0 0 8px}
+    [id="209-chat-welcome"] .w9-intro{color:var(--w9-ink2);margin:0;line-height:1.45}
+    [id="209-chat-welcome"] .w9-try{font-weight:700;font-size:13px;margin:14px 2px 8px}
+    [id="209-chat-welcome"] .w9-chips{display:flex;flex-wrap:wrap;gap:7px}
+    [id="209-chat-welcome"] .w9-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--w9-card);border:1px solid var(--w9-line2);font-weight:600;font-size:12.5px;color:var(--w9-ink)}
+    [id="209-chat-welcome"] .w9-chip svg{width:15px;height:15px;stroke:var(--w9-violet);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    [id="209-chat-welcome"] .w9-chip.hover{border-color:var(--w9-violet);transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(91,68,214,.5)}
+    [id="209-chat-welcome"] .w9-chip.focus{outline:2px solid var(--w9-violet);outline-offset:2px}
+    [id="209-chat-welcome"] .w9-input{display:flex;align-items:center;gap:6px;margin:10px 16px 0;background:var(--w9-card);border-radius:23px;padding:5px 5px 5px 14px;box-shadow:0 0 0 1.5px var(--w9-line2);color:var(--w9-ink3)}
+    [id="209-chat-welcome"] .w9-input .ph{flex:1}
+    [id="209-chat-welcome"] .w9-send{flex:none;width:32px;height:32px;border-radius:50%;background:var(--w9-violet);display:grid;place-items:center}
+    [id="209-chat-welcome"] .w9-send svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round}
+    [id="209-chat-welcome"] .w9-dock{display:flex;justify-content:center;align-items:center;gap:16px;padding:10px 0 14px}
+    [id="209-chat-welcome"] .w9-dock .r{width:30px;height:30px;border-radius:50%;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line)}
+    [id="209-chat-welcome"] .w9-dock .t{width:46px;height:46px;border-radius:50%;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line);padding:6px}
+    [id="209-chat-welcome"] .w9 .me{margin:0 0 10px auto;width:fit-content;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--w9-soft)}
+    [id="209-chat-welcome"] .w9 .am{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line)}
+    [id="209-chat-welcome"] .w9 .qc{border:1px solid var(--w9-line2);border-radius:16px;padding:12px;background:var(--w9-card)}
+    [id="209-chat-welcome"] .w9 .qc small{color:var(--w9-ink3)}
+    [id="209-chat-welcome"] .w9 .qc .box{margin-top:6px;border:2px solid var(--w9-violet);border-radius:10px;height:34px}
+    [id="209-chat-welcome"] .w9-notes{margin-top:20px;font-size:12.5px;max-width:900px}
+    [id="209-chat-welcome"] .w9-notes li{margin-bottom:4px}
+  </style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="w9-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BE3B4"/><stop offset="1" stop-color="#2FB5A0"/></linearGradient>
+      <symbol id="w9-mascot" viewBox="0 0 64 64">
+        <rect x="29" y="4" width="6" height="9" rx="3" fill="#2FB5A0"/><circle cx="32" cy="5" r="4" fill="#7B61FF"/>
+        <rect x="6" y="12" width="52" height="44" rx="22" fill="url(#w9-g)"/><rect x="13" y="22" width="38" height="22" rx="11" fill="#1D1B2E" opacity=".9"/>
+        <ellipse cx="24" cy="33" rx="4" ry="5" fill="#7BE3B4"/><ellipse cx="40" cy="33" rx="4" ry="5" fill="#7BE3B4"/>
+      </symbol>
+      <symbol id="w9-wave" viewBox="0 0 92 104">
+        <path d="M70 46 q14 -6 14 -22" stroke="#2FB5A0" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="21" r="6" fill="#7BE3B4"/>
+        <path d="M80 8 l4 -6 M88 11 l6 -3" stroke="#F7D65A" stroke-width="3" stroke-linecap="round"/>
+        <rect x="41" y="8" width="6" height="11" rx="3" fill="#2FB5A0"/><circle cx="44" cy="8" r="5" fill="#7B61FF"/>
+        <rect x="12" y="18" width="64" height="54" rx="27" fill="url(#w9-g)"/><rect x="21" y="30" width="46" height="27" rx="13.5" fill="#1D1B2E" opacity=".92"/>
+        <path d="M30 44 q4 -6 8 0 M50 44 q4 -6 8 0" stroke="#7BE3B4" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M38 51 q6 4 12 0" stroke="#7BE3B4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="24" y="74" width="40" height="24" rx="12" fill="#ECE8FF"/><rect x="24" y="74" width="40" height="8" rx="4" fill="#7B61FF" opacity=".85"/>
+      </symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></symbol>
+      <symbol id="i-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V8M18 20v-9"/></symbol>
+      <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6M4 13l2 2M20 13l-2 2"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+      <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <h1>Chat: a personal welcome</h1>
+  <p class="lede">209: an empty amax chat greets the signed-in person by first name, with a greeting that fits the time of day, the page's assistant name and that page's existing chips, restyled. Picked in the browser, never by AI. Fictional data.</p>
+
+  <div class="w9-row">
+    <div>
+      <p class="w9-cap"><b>Morning · desktop · light</b> — /hr, 09:12. Chips are exactly today's five, restyled.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Good morning, Maya! <span aria-hidden="true">☀️</span></p>
+            <p class="w9-sub">Ready to make today productive?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip hover"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Afternoon · desktop · light</b> — /hr, 14:40. Keyboard focus on the first chip.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Hey Maya! <span aria-hidden="true">👋</span></p>
+            <p class="w9-sub">What shall we work on today?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip focus"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Evening · desktop · dark</b> — /hr, 19:05.</p>
+      <div class="w9 dark">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Good evening, Maya! <span aria-hidden="true">🌙</span></p>
+            <p class="w9-sub">Let's wrap up the day together.</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Reopen · desktop · light</b> — a second empty chat in the same browser session. A PM on /time: no "Add a person"; Time's chips (illustrative: whichever apply on that page) and a generic line.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>Time</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-spark"/></svg>Time assistant</span>
+            <p class="w9-hi">Welcome back, Dinesh! <span aria-hidden="true">✨</span></p>
+            <p class="w9-sub">I'm ready when you are.</p>
+            <p class="w9-intro">Ask me anything about Time.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What did I log this week?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>Submit my week</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about Time…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Afternoon · mobile · light</b> — full screen under 860 px; the same five chips wrap, the welcome scrolls and the input stays below it.</p>
+      <div class="w9 phone">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot" style="width:70px;height:80px"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi" style="font-size:22px;margin-right:70px">Good afternoon, Maya! <span aria-hidden="true">😊</span></p>
+            <p class="w9-sub" style="font-size:14px">How can I make your afternoon easier?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Reopen · mobile · dark</b> — no name on the account: "Hey there!".</p>
+      <div class="w9 phone dark">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot" style="width:70px;height:80px"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi" style="font-size:22px;margin-right:70px">Hey there! <span aria-hidden="true">👋</span></p>
+            <p class="w9-sub" style="font-size:14px">Ready to get things done?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>After tapping Add a person</b> — the welcome slides away and 206's question flow starts, unchanged.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body" style="padding-top:10px">
+          <div class="me">Add a person</div>
+          <div class="am">Let's add them. I'll ask one thing at a time.</div>
+          <div class="qc"><small>1 of 7</small><p style="margin:6px 0 0;font-weight:700">What's their full name?</p><small>Name</small><div class="box"></div></div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="w9-notes muted">
+    <li>Motion (off with reduced motion): the robot waves once when the panel opens, the greeting fades in, chips rise in one after another and lift slightly on hover.</li>
+    <li>The header keeps today's buttons: History and Close. The dock keeps Pick from the screen, the talk button and New conversation. No "+" and no microphone are added.</li>
+    <li>Emojis are decorative and hidden from screen readers; the greeting is read once.</li>
+  </ul>
+</section>
+
 <!-- ================= 108 Connect GitHub ================= -->
 <section data-change="108-connect-github" id="108-connect-github" data-roles="all" data-title="Git accounts" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>Git accounts</h1>
