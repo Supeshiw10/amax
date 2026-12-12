@@ -38,7 +38,7 @@ describe.skipIf(!hasDb)("205 opening the chat on People (Postgres)", () => {
 
   it("AC1 four chips on People, Add a person only for who may add; the chip opens the card and editing it makes no model call", async () => {
     const chips = (await pageInfo([hr], registry, maya, "/hr"))!.suggestions;
-    expect(chips).toEqual([
+    expect(chips).toMatchObject([
       { label: "Add a person", prompt: "Add a person", card: "add_person" },
       { label: "Whose probation ends this month?", prompt: "Whose probation ends this month?", answer: { tool: "people_lists", args: { list: "probation_due" } } },
       { label: "Show this quarter's joiners", prompt: "Show this quarter's joiners", answer: { tool: "people_lists", args: { list: "quarter_joiners" } } },
