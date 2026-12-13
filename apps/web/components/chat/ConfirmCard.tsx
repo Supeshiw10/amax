@@ -36,12 +36,12 @@ export function ConfirmCard({ action, state, note, field, onConfirm, onEdit, onC
   const look = action.look ?? {};
   const lines = (action.lines ?? Object.entries(action.input).map(([label, v]) => ({ label, value: typeof v === "string" ? v : JSON.stringify(v) }))).filter((l) => l.label !== "overOk");
   const danger = look.tone === "danger";
-  const editing = Boolean(action.form) && (state === "open" || state === "working");
+  const editing = Boolean(action.form) && (state === "open" || state === "working"), flow = editing && Boolean(action.form?.ask?.open);
   if (state === "done" || state === "cancelled") return <CardReceipt action={action} done={state === "done"} note={note} after={after} onNext={onNext} />;
   return (
     <div className={`b cc${danger ? " danger" : ""}`} role="group" aria-label={`Confirm: ${action.title}`}>
-      <div className="cc-top"><span className="cc-eyebrow">Confirm · {look.kind ?? "Change"}</span>{look.who && <span className="cc-who">{look.who}</span>}</div>
-      {look.figure ? (
+      {!flow && <div className="cc-top"><span className="cc-eyebrow">Confirm · {look.kind ?? "Change"}</span>{look.who && <span className="cc-who">{look.who}</span>}</div>}
+      {flow ? null : look.figure ? (
         <div className="cc-fig"><span className="cc-num">{look.figure}</span><span className="cc-sub"><b>{look.subject ?? action.title}</b>{look.detail && <small>{look.detail}</small>}</span></div>
       ) : <p className="cc-title">{summaryLine(action.input, action.title)}</p>}
       {!(editing && onCheck) && lines.length > 0 && <Lines lines={lines} />}

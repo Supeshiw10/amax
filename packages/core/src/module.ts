@@ -120,7 +120,7 @@ export type CardLook = { kind?: string; figure?: string; subject?: string; detai
  */
 export type CardField =
   | { name: string; label: string; kind: "text"; value?: string; hint?: string; help?: string; upper?: boolean; follow?: string; rangeFrom?: string }
-  | { name: string; label: string; kind: "chips"; value?: string; options: { value: string; label: string; short?: string }[]; other?: string; required?: boolean }
+  | { name: string; label: string; kind: "chips"; value?: string; options: { value: string; label: string; short?: string; hint?: string; icon?: string }[]; other?: string; required?: boolean }
   /**
    * 124: tick any number; the value is the ticked values joined by commas. `of` names another checks field: only the
    * options ticked there are shown, and the field is hidden while none are. `empty` is said when there are no options.
@@ -131,8 +131,9 @@ export type CardField =
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
 export type FieldWarning = { field: string; message: string };
 export type FieldStatus = "found" | "confirm" | "missing";
-export type CardAsk = { questions: Record<string, string>; lead?: string; status?: Record<string, FieldStatus>; open?: boolean };
-export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string }; required?: string[]; warn?: FieldWarning; ask?: CardAsk };
+export type StartOption = { value: string; label: string; hint?: string; icon?: string; soon?: string };
+export type CardAsk = { questions: Record<string, string>; lead?: string; status?: Record<string, FieldStatus>; open?: boolean; start?: { question: string; lead?: string; options: StartOption[] } };
+export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string; button?: string }; required?: string[]; warn?: FieldWarning; ask?: CardAsk };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };
 
 export type McpToolDef = {

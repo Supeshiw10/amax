@@ -21,5 +21,6 @@ export function asking(form: CardForm, values: Values, answered: readonly string
 
 export function startStage(form: CardForm, values: Values): Stage {
   if (!form.ask?.open) return "form";
+  if (form.ask.start) return "start";
   return asking(form, values, []) ? "ask" : "summary";
 }

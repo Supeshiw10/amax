@@ -1,7 +1,7 @@
 import type { CardField, CardForm } from "@amax/core";
 import { shownFields } from "./form-when";
 
-export type Stage = "ask" | "form" | "summary";
+export type Stage = "start" | "ask" | "form" | "summary";
 export type Press = "add" | "edit" | "fill" | "cancel" | "confirm";
 export type Step = { stage: Stage; send?: "confirm" | "cancel" };
 
@@ -12,7 +12,7 @@ export function press(form: CardForm, stage: Stage, button: Press): Step {
   return { stage, send: "confirm" };
 }
 
-const longDate = (iso: string) => {
+export const longDate = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 };

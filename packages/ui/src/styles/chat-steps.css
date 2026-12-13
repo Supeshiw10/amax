@@ -7,8 +7,7 @@
 .cs-bub{padding:8px 12px;border-radius:4px 16px 16px 16px;background:var(--card);box-shadow:0 0 0 1px var(--line);max-width:88%;color:var(--ink)}
 .cs-bub p{margin:0}
 .cs-step{display:block;font-size:12px;font-weight:700;color:var(--chip-agent);margin-bottom:2px}
-.cs-said{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.cs-me{max-width:82%;padding:7px 13px;border-radius:16px 16px 4px 16px;background:var(--chip-agent);color:var(--card);font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.cs-me{align-self:flex-end;margin:0;max-width:82%;padding:7px 13px;border-radius:16px 16px 4px 16px;background:var(--chip-agent);color:var(--card);font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
 .cs-opts{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
 .cs-pills{flex-direction:row;flex-wrap:wrap;gap:6px}
 .cs-opt{position:relative;display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:14px;background:var(--card);border:1.5px solid var(--line-2);cursor:pointer;color:var(--ink)}
@@ -63,3 +62,6 @@
   .cs-opt{transition:border-color .15s,background-color .15s}
 }
 @keyframes cs-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cs-hero{border-radius:18px;padding:14px;background:linear-gradient(135deg,var(--violet-soft),var(--card) 75%);box-shadow:0 0 0 1px var(--line)}
+.cs-hero-q{margin:0 0 4px;font-size:18px;line-height:1.25;color:var(--chip-agent)}
+.cs-hero p{margin:0;color:var(--ink-2);font-size:13.5px}

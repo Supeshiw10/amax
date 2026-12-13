@@ -8,7 +8,8 @@ import { CardForm } from "./CardForm";
 import { checkResultOf, confirmLabel, edited, fill, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
 import { FormReview } from "./FormReview";
 import { FormQuestion } from "./FormQuestion";
-import { startStage } from "./ask-step";
+import { FormStart } from "./FormStart";
+import { asking, startStage } from "./ask-step";
 import { missingRequired } from "./form-when";
 import { press, summaryLines, type Press, type Stage } from "./review-step";
 
@@ -22,9 +23,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   const [values, setValues] = useState<Values>(() => startValues(form, input));
   const [check, setCheck] = useState<FieldCheck>(() => refusalOf(form, note, field).check);
   const [notice, setNotice] = useState(() => refusalOf(form, note, field).notice);
-  const [verified, setVerified] = useState(false);
-  const [info, setInfo] = useState<string | undefined>(form.note);
-  const [shown, setShown] = useState(note);
+  const [verified, setVerified] = useState(false), [info, setInfo] = useState<string | undefined>(form.note), [shown, setShown] = useState(note);
   const [checking, setChecking] = useState(false), [stage, setStage] = useState<Stage>(() => startStage(form, values));
   const typed = useRef<Set<string> | null>(null);
   typed.current ??= startTyped(form, values);
@@ -58,6 +57,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
     setStage(step.stage);
     if (step.send === "confirm") onConfirm(edited(form, values)); else if (step.send === "cancel") onCancel();
   }
+  if (stage === "start" && form.ask?.start) return <FormStart start={form.ask.start} onPick={() => setStage(asking(form, values, []) ? "ask" : "summary")} onCancel={() => go("cancel")} />;
   if (stage === "ask") return <FormQuestion form={form} values={values} check={check} verified={verified} checking={checking} busy={busy} onValue={onValue} onDone={() => go("add")} onFill={() => go("fill")} onCancel={() => go("cancel")} />;
   if (form.review && stage === "summary") {
     return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} warning={check.warn?.message} busy={busy}

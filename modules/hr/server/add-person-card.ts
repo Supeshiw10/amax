@@ -37,8 +37,11 @@ export async function refuseAdd(v: Viewer, a: Partial<AddPerson>) {
 
 const ASK = { lead: "Let's add them. I'll ask one thing at a time.", questions: {
   name: "What's their full name?", title: "What's their role?", department: "Which department are they joining?", joinedOn: "When do they start?",
-  onProbation: "Are they permanent or on probation?", probationEndsOn: "When does their probation end?",
-  managerEmployeeNo: "Who will they report to?", entity: "Which region will they work in?" } };
+  onProbation: "What contract type should they be on?", probationEndsOn: "How long should the probation be?",
+  managerEmployeeNo: "Who will they report to?", entity: "Which region will they work in?" },
+  start: { question: "How would you like to add a new person?", lead: "We'll go step by step, and nothing is saved until you confirm.", options: [
+    { value: "upload", label: "Upload a document", hint: "I'll read it and fill in the details for you.", icon: "doc", soon: "Coming soon" },
+    { value: "manual", label: "Enter details manually", hint: "I'll ask a few simple questions, one by one.", icon: "user" }] } };
 
 const options = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 

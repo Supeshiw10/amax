@@ -11,5 +11,5 @@ export function AskBubble({ step, children }: { step?: string; children: ReactNo
 }
 
 export function AnswerBubble({ label, value }: { label: string; value: string }) {
-  return <li className="cs-me"><span className="cs-sr">{label}: </span>{value}</li>;
+  return <p className="cs-me"><span className="cs-sr">{label}: </span>{value}</p>;
 }
