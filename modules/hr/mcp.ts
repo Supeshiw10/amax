@@ -34,7 +34,8 @@ export const mcpTools: McpToolDef[] = [
     input: z.object({ list: z.enum(LISTS) }), run: (v, a) => peopleList(v, a.list) }),
   tool({ name: "add_person", description: "Add a person to HR records. Entity is Sri Lanka or Australia (or the entity's name). joinedOn defaults to today; a future join date makes them 'joining'. title is their role. onProbation is yes for a probation joiner, no for permanent; probationEndsOn (YYYY-MM-DD, after joinedOn) is when the probation ends. managerEmployeeNo is the reporting manager's employee number. Fill whatever the person said and leave the rest for them on the card. A work email that someone already signs in with links the record to them. forProject (a project key) offers to add them there next.", scope: "write", permission: "hr:person:create",
     input: AddPersonInput, draft: AddPersonInput.partial(), card: addPersonCard, note: linkNote, propose: refuseAdd, doneLine: addPersonDone, warn: sameNameWarning,
-    service: addPerson, run: (v, a, s = "mcp") => { const { forProject: _, ...person } = a; return addPerson(ctxFor(v, s), person); } }),
+    service: addPerson, run: async (v, a, s = "mcp") => { const { forProject: _, ...person } = a; const r = await addPerson(ctxFor(v, s), person);
+      return { ...r, open: { label: "View their profile", url: `/hr/p/${r.employeeNo}` } }; } }),
   tool({ name: "change_person", description: "Change a person's department, grade, manager, contract, FTE or review date from an effective date (default today), or their title, location or work email (today only).", scope: "write",
     permission: "hr:person:update", input: changeInput.omit({ baseSalary: true }), service: changePerson, run: (v, a, s = "mcp") => changePerson(ctxFor(v, s), a) }),
   tool({ name: "record_leaver", description: "Record that a person leaves on a date. Their employment ends that day.", scope: "write", destructive: true, permission: "hr:person:leave",
