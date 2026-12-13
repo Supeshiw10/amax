@@ -42,6 +42,7 @@ export function FormQuestion({ form, values, check, verified, checking, busy, on
   const last = now.step === now.of;
   return (
     <form className="cq cs-flow" aria-label="One question at a time" onSubmit={(e) => { e.preventDefault(); next(); }}>
+      {form.ask?.start && form.ask.lead && <AskBubble>{form.ask.lead}</AskBubble>}
       {said.map((l) => <div key={l.name} className="cs-flow"><AskBubble>{l.question}</AskBubble><AnswerBubble label={l.label} value={l.value} /></div>)}
       <AskBubble step={`${now.step} of ${now.of}`}>
         <p className="cq-ask" aria-live="polite">{now.question}</p>

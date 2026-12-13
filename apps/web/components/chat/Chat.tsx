@@ -344,7 +344,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     convo.current = r.conversationId;
     const pending = r.pending ?? [];
     fields.current = pending.flatMap((p) => p.fields);
-    setLog((l) => grouped([...l, { kind: "amax", text: r.reply, tools: [], fresh: true }, ...pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
+    const said = pending.some((p) => p.form?.ask?.start) ? [] : [{ kind: "amax" as const, text: r.reply, tools: [], fresh: true }];
+    setLog((l) => grouped([...l, ...said, ...pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
     announce(pending.length ? "amax opened a card for you to fill in" : "amax replied");
   }
   function focusCard(id: string) {

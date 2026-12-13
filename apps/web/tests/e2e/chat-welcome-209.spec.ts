@@ -43,7 +43,7 @@ test("209 AC-6 AC-7 AC-8 AC-9 AC-10 the welcome on People: greeting, chips, reop
   await chat.getByRole("button", { name: "Chat history" }).click();
 
   await welcome.getByRole("button", { name: "Add a person" }).click();
-  await expect(chat.getByText("Let's add them. I'll ask one thing at a time.")).toBeVisible();
+  await expect(chat.getByRole("heading", { name: "How would you like to add a new person?" })).toBeVisible();
   await expect(chat.locator(".c-welcome")).toHaveCount(0);
   await expect(chat.getByRole("list", { name: "Suggestions for this page" })).toHaveCount(0);
 

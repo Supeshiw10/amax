@@ -21,9 +21,7 @@ async function choose(card: Locator, label: string, text: string) {
 
 test("210 AC1-AC8 AC10 the polished Add person flow: start, bubbles, cards, dates, length, summary and Done, axe in light and dark", async ({ page }) => {
   await signIn(page, "maya@lumenlabs.test", "/hr");
-  const chat = page.locator("aside#chat");
-  const card = chat.locator(".cc").last();
-  const go = card.locator(".btn-continue");
+  const chat = page.locator("aside#chat"), card = chat.locator(".cc").last(), go = card.locator(".btn-continue");
   await page.getByRole("button", { name: /Ask amax/i }).click();
   await chat.getByRole("button", { name: "Add a person" }).click();
   await expect(card.getByRole("heading", { name: "How would you like to add a new person?" })).toBeVisible();
@@ -32,11 +30,13 @@ test("210 AC1-AC8 AC10 the polished Add person flow: start, bubbles, cards, date
   await expect(card.locator(".cs-soon")).toHaveText("Coming soon");
   await expect(card.getByRole("radio", { name: /Enter details manually/ })).toBeFocused();
   await expect(upload).toHaveAccessibleDescription(/Coming soon/);
+  await expect(chat.getByText("Let's add them. I'll ask one thing at a time.")).toHaveCount(0);
   await axe(page, "aside#chat .cc");
   await card.locator(".cs-opt.off").click({ force: true });
   await expect(card.getByRole("heading", { name: "How would you like to add a new person?" })).toBeVisible();
   await card.getByRole("radio", { name: /Enter details manually/ }).click();
   await expect(card.locator(".cs-step")).toHaveText("1 of 7");
+  await expect(chat.getByText("Let's add them. I'll ask one thing at a time.")).toHaveCount(1);
   await expect(chat.getByText("Confirm · Add to HR")).toHaveCount(0);
   await expect(go).toHaveText("Continue→");
   await card.getByLabel("Name").fill("Polish Test Person");

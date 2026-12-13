@@ -8,6 +8,7 @@ import { startStage } from "../components/chat/ask-step";
 import { ConfirmCard } from "../components/chat/ConfirmCard";
 import { FormQuestion } from "../components/chat/FormQuestion";
 
+const lead = "Let's add them. I'll ask one thing at a time.";
 const start = { question: "How would you like to add a new person?", options: [
   { value: "upload", label: "Upload a document", soon: "Coming soon" }, { value: "manual", label: "Enter details manually", hint: "One by one." }] };
 const form: CardForm = { review: { title: "Add {name}?" }, ask: { open: true, questions: { name: "What's their full name?", title: "What's their role?" } },
@@ -21,13 +22,16 @@ const question = (values: Record<string, string>) => renderToStaticMarkup(create
 
 describe("210 start choice, bubbles and Continue", () => {
   it("AC-1 opening shows the start choice, Upload disabled with Coming soon, and makes no call", () => {
-    const f = { ...form, ask: { ...form.ask!, start } };
+    const f = { ...form, ask: { ...form.ask!, start, lead } };
     expect(startStage(f, {})).toBe("start");
     const html = card(f);
     expect(html).toContain("How would you like to add a new person?");
     expect(html).toMatch(/disabled="" aria-disabled="true"[^>]*value="upload"[\s\S]*Coming soon/);
     expect(html).toContain("Enter details manually");
     expect(html).not.toContain("1 of 2");
+    expect(html).not.toContain("Let&#x27;s add them");
+    expect(renderToStaticMarkup(createElement(FormQuestion, { form: f, values: {}, check: {}, verified: true, checking: false, busy: false,
+      onValue: () => {}, onDone: () => {}, onFill: () => {}, onCancel: () => {} }))).toMatch(/Let&#x27;s add them[\s\S]*1 of 2/);
     expect(checks).toBe(0);
   });
 
