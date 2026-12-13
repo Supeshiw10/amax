@@ -127,7 +127,7 @@ export type CardField =
    */
   | { name: string; label: string; kind: "checks"; value?: string; options: { value: string; label: string; detail?: string }[]; of?: string; empty?: string }
   | { name: string; label: string; kind: "pick"; value?: string; options: { value: string; label: string; detail?: string }[]; free?: boolean; add?: string }
-  | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number; when?: { field: string; value: string } };
+  | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number; when?: { field: string; value: string }; other?: string; ends?: string };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
 export type FieldWarning = { field: string; message: string };
 export type FieldStatus = "found" | "confirm" | "missing";

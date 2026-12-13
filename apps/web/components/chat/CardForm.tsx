@@ -30,17 +30,17 @@ function TextField({ field, values, error, ok, disabled, onValue }: { field: Ext
 
 const labelOf = (fields: CardField[], name?: string) => fields.find((f) => f.name === name)?.label;
 
-export function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
+export function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[]; asked?: boolean }) {
   const warning = props.check.warn?.field === props.field.name ? props.check.warn.message : undefined;
   return <>{control(props)}{warning && <p className="cf-warn" role="status">⚠ {warning}</p>}</>;
 }
 
-function control({ field, fields, values, check, verified, disabled, onValue }: Omit<Props, "form"> & { field: CardField; fields: CardField[] }) {
+function control({ field, fields, values, check, verified, disabled, asked, onValue }: Omit<Props, "form"> & { field: CardField; fields: CardField[]; asked?: boolean }) {
   const error = check.field === field.name ? check.message : undefined;
   if (field.kind === "chips") return <FormChips field={field} value={values[field.name] ?? ""} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
   if (field.kind === "checks") return <FormChecks field={field} values={values} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
   if (field.kind === "pick") return <FormPick field={field} value={values[field.name] ?? ""} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
-  if (field.kind === "date") return <FormDate field={field} values={values} fromLabel={labelOf(fields, field.from)} error={error} disabled={disabled} onValue={onValue} />;
+  if (field.kind === "date") return <FormDate field={field} values={values} fromLabel={labelOf(fields, field.from)} error={error} disabled={disabled} asked={asked} onValue={onValue} />;
   return <TextField field={field} values={values} error={error} ok={verified} disabled={disabled} onValue={onValue} />;
 }
 

@@ -47,7 +47,7 @@ export function FormQuestion({ form, values, check, verified, checking, busy, on
         <p className="cq-ask" aria-live="polite">{now.question}</p>
         {now.confirm && <p className="cc-help">Check this one before you go on.</p>}
       </AskBubble>
-      <div ref={box}><Field key={now.field.name} field={now.field} fields={form.fields} values={values} check={check} verified={verified} disabled={busy} onValue={onValue} /></div>
+      <div ref={box}><Field key={now.field.name} asked field={now.field} fields={form.fields} values={values} check={check} verified={verified} disabled={busy} onValue={onValue} /></div>
       <div className="cs-acts">
         <button className="cc-quiet" type="button" onClick={onFill}>Fill it all at once</button>
         <button className="cc-quiet" type="button" onClick={onCancel}>Cancel</button>
