@@ -265,4 +265,30 @@ The size waiver is approved in advance (see the top).
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
 
+**Verdict:** PASS (2026-12-13, at e454e227, with the product owner's size waiver)
+
+- AC-1: pass — `start-choice-210` AC-1 (start choice, Upload `aria-disabled` with Coming soon, no check call); e2e `add-person-polish-210`: the heading shows, a click on Upload does nothing, focus is on Enter details manually, and "Let's add them…" appears only after it is picked. Shot `app.png`.
+- AC-2: pass — `start-choice-210` AC-2 (amax bubble with n of N, no "Confirm · Add to HR" or title in the flow, other cards keep it); 206's order, skip and check tests unchanged and passing; e2e answer bubbles. Shots `q-dates.png`, `q-length.png`.
+- AC-3: pass — `start-choice-210` AC-3 (purple Continue →, Review → on the last step, the yellow `.btn.primary` unchanged, no stale "Fill this in" while a check runs); 206 keyboard e2e (Enter submits, waits for the check).
+- AC-4: pass — `steps-210` AC-4 (two radio cards with icons and descriptions, N = 7 / 8); e2e ArrowDown picks Probation and the step reads 5 of 8. Shot `q-contract.png`.
+- AC-5: pass — `steps-210` AC-5 (Today, Next Monday, 1st of next month from four fixed todays, picker option, 205's date check); e2e each option's description is a date. Shot `q-dates.png`.
+- AC-6: pass — `steps-210` AC-6 (6 months default, 2026-12-14 + 6 = 14 Jun 2027, 31 Aug follows `addMonths`, end before start gets 205's message); e2e Other (custom) opens the picker. Shot `q-length.png`.
+- AC-7: pass — `summary-done-210` AC-7 (ticks, Not given, Edit / Add person / Cancel, warning, "Nothing is saved…", no write on render); 206's Postgres AC-7 (+1 only after Confirm). Shot `summary.png`.
+- AC-8: pass — `summary-done-210` AC-8 (Done!, name, 205's line once, link, Add another person; none on error or cancel); `add-person-open-210` (one add, `open` → `/hr/p/<no>`); e2e link href and Add another person returns to the start. Shot `done.png`.
+- AC-9: pass — `chat-steps-210` AC-9 (no HR words in the shared parts; text from props); reuse table in the mock; 207's folder untouched.
+- AC-10: pass — `chat-steps-210` AC-10, e2e axe in light and dark on start, contract, summary and Done; `add-person-mobile-210` (390 px: no sideways scroll, one-line placeholder with ellipsis, no animation with reduced motion, input below the questions). Shots `app-dark.png`, `app-mobile.png`. 0 hydration warnings.
+- AC-11: pass — no schema, data, permission, dependency or write-logic change (`add_person` only adds `open` to its result); 206's Postgres test with a throwing provider: 0 calls; 205/206/209 suites and e2e pass with only the listed label and start-step edits.
+
+Commands (exit codes):
+- `pnpm lint` 0; `pnpm build` 0.
+- Web unit (`apps/web`, vitest) 497/497 at e454e227; chat 69/69, hr 111/111, ui 2/2 at 912efe85 (later commits change only web files); core 194/195: `ac5-adapters` fails on Windows only, as before 210.
+- Unit and Postgres tests ran on throwaway `amax_test_*` databases.
+- e2e in Edge on a freshly reset `amax_e2e` (port 3501): delivery 22/22 first; then one-card-205, people-205, suggestions ×2, add-conversation-206, add-person-polish-210, add-person-mobile-210, chat-welcome-209, chips-after-add 9/9. Chat, chat-first, pins and releases passed 32/35 in the regression run at 65d2b6d5; the 3 failures were delivery tests that only fail after chat.spec adds a proposal (138 → 139) and pass on a fresh database, as in 209.
+- `specclaw-preset-check .` exit 1: 4726 repo-wide findings, the same count as at 209. None are on lines 210 added; the one on a file 210 touched is `Chat.tsx`'s length (506 lines before 210, 508 now).
+- `specclaw-quality-scan . --gate` exit 126: not_run (jq "Argument list too long" on Windows).
+- `specclaw-verify size` exit 0: 1586 production lines against origin/main @ 486c06a352 (it counts 205, 206 and 209 too), over the 400 cap, with the waiver line.
+- Local review: `specclaw-review` isn't installed, so no review loop ran.
+
+Screenshots (`shots/`): app.png (start), q-dates.png, q-contract.png, q-length.png, summary.png, done.png, app-dark.png, app-mobile.png, and mock.png (mock section 210). The app matches the mock's layout and states. Small differences: answer bubbles show the date only ("14 Dec 2026", not "Next Monday (14 Dec 2026)"), the summary says "Probation" without "(6 months)", the start hero has no robot, and the date options have no calendar icon.
+
 Quality: not_run (build, 2026-12-13): `specclaw-quality-scan` stopped in jq with "Argument list too long" on Windows, so there was no duplicate count and no refactor.
