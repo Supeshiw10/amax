@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CardForm } from "@amax/core";
-import type { PendingAction } from "@amax/chat";
+import type { FieldCheck, PendingAction } from "@amax/chat";
 import { startStage } from "../components/chat/ask-step";
 import { ConfirmCard } from "../components/chat/ConfirmCard";
 import { FormQuestion } from "../components/chat/FormQuestion";
@@ -17,7 +17,7 @@ const action = (f: CardForm): PendingAction => ({ id: "a1", tool: "add_person", 
 let checks = 0;
 const card = (f: CardForm) => renderToStaticMarkup(createElement(ConfirmCard, { action: action(f), state: "open", onConfirm: () => {}, onEdit: () => {}, onCancel: () => {},
   onCheck: () => { checks++; throw new Error("no calls"); } }));
-const question = (values: Record<string, string>) => renderToStaticMarkup(createElement(FormQuestion, { form, values, check: {}, verified: true, checking: false, busy: false,
+const question = (values: Record<string, string>, check: FieldCheck = {}, checking = false) => renderToStaticMarkup(createElement(FormQuestion, { form, values, check, verified: true, checking, busy: false,
   onValue: () => {}, onDone: () => {}, onFill: () => {}, onCancel: () => {} }));
 
 describe("210 start choice, bubbles and Continue", () => {
@@ -49,6 +49,10 @@ describe("210 start choice, bubbles and Continue", () => {
     expect(first).toMatch(/Fill it all at once[\s\S]*Cancel/);
     expect(first).not.toContain(">Next<");
     expect(question({ name: "Test Person" })).toContain("Continue");
+    expect(question({}, { field: "name", message: "Fill this in" })).not.toContain("Fill this in");
+    const waiting = question({ name: "Test Person" }, { field: "name", message: "Fill this in" }, true);
+    expect(waiting).not.toContain("Fill this in");
+    expect(waiting).toMatch(/<button class="btn-continue" type="submit" aria-busy="true">/);
     expect(readFileSync(new URL("../../../packages/ui/src/styles/components.css", import.meta.url), "utf8")).toContain(".btn.primary{background:var(--yellow)");
   });
 });
