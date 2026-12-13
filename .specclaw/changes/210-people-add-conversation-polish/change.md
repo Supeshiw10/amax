@@ -241,21 +241,21 @@ The size waiver is approved in advance (see the top).
 
 ## Tasks
 
-- [ ] `T1` — Shared step parts and their styles, generic for 207: chat bubbles, option cards, date options, length pills, the Done card, purple Continue, and the one-line placeholder (AC-9, AC-10)
+- [x] `T1` — Shared step parts and their styles, generic for 207: chat bubbles, option cards, date options, length pills, the Done card, purple Continue, and the one-line placeholder (AC-9, AC-10)
   Files: apps/web/components/chat/ChatBubbles.tsx, apps/web/components/chat/OptionCards.tsx, apps/web/components/chat/DateOptions.tsx, apps/web/components/chat/DoneCard.tsx, packages/ui/src/styles/chat-steps.css, packages/ui/src/styles/index.css, packages/ui/src/styles/chat.css, apps/web/tests/chat-steps-210.test.ts
-- [ ] `T2` — Start choice, questions as bubbles, Continue → / Review →, no "Confirm · …" heading during the flow, and the reference wording (AC-1, AC-2, AC-3)
+- [x] `T2` — Start choice, questions as bubbles, Continue → / Review →, no "Confirm · …" heading during the flow, and the reference wording (AC-1, AC-2, AC-3)
   Files: packages/core/src/module.ts, apps/web/components/chat/FormConfirm.tsx, apps/web/components/chat/ask-step.ts, apps/web/components/chat/review-step.ts, apps/web/components/chat/FormQuestion.tsx, apps/web/components/chat/ConfirmCard.tsx, modules/hr/server/add-person-card.ts, apps/web/tests/start-choice-210.test.ts, apps/web/tests/form-question-206.test.ts, apps/web/tests/ask-step-206.test.ts
   Depends: T1
-- [ ] `T3` — Contract-type cards, start-date options with their dates from the region's today, and probation length with the worked-out end date (AC-4, AC-5, AC-6)
+- [x] `T3` — Contract-type cards, start-date options with their dates from the region's today, and probation length with the worked-out end date (AC-4, AC-5, AC-6)
   Files: apps/web/components/chat/FormChips.tsx, apps/web/components/chat/FormDate.tsx, apps/web/components/chat/form-dates.ts, modules/hr/server/add-person-card.ts, apps/web/tests/steps-210.test.ts
   Depends: T1, T2
-- [ ] `T4` — Summary with ticks, Edit, ✓ Add person and Cancel, and the Done card showing 205's done line once (AC-7, AC-8)
+- [x] `T4` — Summary with ticks, Edit, ✓ Add person and Cancel, and the Done card showing 205's done line once (AC-7, AC-8)
   Files: apps/web/components/chat/FormReview.tsx, apps/web/components/chat/CardReceipt.tsx, apps/web/components/chat/Chat.tsx, modules/hr/server/add-person-card.ts, apps/web/tests/summary-done-210.test.ts
   Depends: T1, T2
-- [ ] `T5` — Backend: `add_person`'s tool result carries `open: View their profile → /hr/p/<employee no>`, with the write, its checks and its audit unchanged (AC-8, D4)
+- [x] `T5` — Backend: `add_person`'s tool result carries `open: View their profile → /hr/p/<employee no>`, with the write, its checks and its audit unchanged (AC-8, D4)
   Files: modules/hr/mcp.ts, apps/web/tests/add-person-open-210.test.ts
   Depends: T4
-- [ ] `T6` — Integration: e2e in Edge on `amax_e2e`, and the 205 and 206 specs updated only for the start step, the Continue label and the hidden heading (AC-1 to AC-8 end to end, AC-10, AC-11)
+- [x] `T6` — Integration: e2e in Edge on `amax_e2e`, and the 205 and 206 specs updated only for the start step, the Continue label and the hidden heading (AC-1 to AC-8 end to end, AC-10, AC-11)
   Files: apps/web/tests/e2e/add-person-polish-210.spec.ts, apps/web/tests/e2e/add-conversation-206.spec.ts, apps/web/tests/e2e/one-card-205.spec.ts, apps/web/tests/e2e/chips-after-add.spec.ts, apps/web/tests/add-conversation-206.test.ts, apps/web/playwright.auth.config.ts, apps/web/playwright.config.ts
   Depends: T1, T2, T3, T4, T5
 
@@ -264,3 +264,5 @@ The size waiver is approved in advance (see the top).
 <!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
      line per criterion, quality before → after, preset check, and screenshot paths
      (or "compared by eye: <who>"). -->
+
+Quality: not_run (build, 2026-12-13): `specclaw-quality-scan` stopped in jq with "Argument list too long" on Windows, so there was no duplicate count and no refactor.
