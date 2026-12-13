@@ -43,7 +43,7 @@ describe.skipIf(!hasDb)("206 Add person as questions (Postgres)", () => {
     expect(opened.reply).toBe("Let's add them. I'll ask one thing at a time.");
     const form = opened.pending[0].form!;
     const values = startValues(form, opened.pending[0].input);
-    expect(startStage(form, values)).toBe("ask");
+    expect(startStage(form, values)).toBe("start");
     expect(asking(form, values, [])).toMatchObject({ field: { name: "name" }, question: "What's their full name?", step: 1, of: 7 });
     expect(calls).toBe(0);
   });

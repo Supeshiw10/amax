@@ -10,6 +10,7 @@ test("205 AC1 the People chips are back after adding someone, closing amax and o
   await page.getByRole("button", { name: /Ask amax/i }).click();
   await expect(chips).toContainText(CHIPS);
   await chat.getByRole("button", { name: "Add a person" }).click();
+  await chat.getByRole("radio", { name: /Enter details manually/ }).click();
   await chat.getByRole("button", { name: "Fill it all at once" }).click();
   await chat.getByLabel("Name").fill("Chip Return Person");
   for (const [label, text] of [["Role", "QA engineer"], ["Department", "Engineering"], ["Reporting manager", "Nimal"]]) {
@@ -20,8 +21,8 @@ test("205 AC1 the People chips are back after adding someone, closing amax and o
   await chat.getByRole("button", { name: "Today" }).first().click();
   await chat.getByRole("radio", { name: "Permanent" }).check();
   await chat.getByRole("button", { name: "Add Chip Return Person" }).click();
-  await chat.getByRole("button", { name: "Confirm" }).click();
-  await expect(chat.locator(".cc-receipt").last()).toContainText("Chip Return Person added");
+  await chat.getByRole("button", { name: "Add person", exact: true }).click();
+  await expect(chat.locator(".cs-done-line").last()).toContainText("Chip Return Person added");
   await chat.getByRole("button", { name: "Close chat" }).click();
   await page.getByRole("button", { name: /Ask amax/i }).click();
   await expect(chips).toContainText(CHIPS);

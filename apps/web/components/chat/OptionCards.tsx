@@ -14,14 +14,15 @@ export function OptionCards({ legend, options, value, pills, disabled, onChange 
   return (
     <fieldset className={pills ? "cs-opts cs-pills" : "cs-opts"} disabled={disabled}>
       <legend className="cs-sr">{legend}</legend>
-      {options.map((o) => (
+      {options.map((o, i) => (
         <label key={o.value} className={classOf(o, value)}>
           <input type="radio" name={id} value={o.value} checked={o.value === value} disabled={Boolean(o.soon)} aria-disabled={o.soon ? true : undefined}
-            onChange={() => onChange(o.value)} />
+            aria-labelledby={`${id}-${i}`} aria-describedby={o.hint || o.soon ? `${id}-${i}-d` : undefined} onChange={() => onChange(o.value)} />
           {!pills && <span className="cs-radio" aria-hidden="true" />}
           {iconOf(o.icon)}
-          <span className="cs-opt-text"><b>{o.label}</b>{o.hint && <small>{o.hint}</small>}</span>
+          <span className="cs-opt-text"><b id={`${id}-${i}`}>{o.label}</b>{o.hint && <small>{o.hint}</small>}</span>
           {o.soon && <span className="cs-soon">{o.soon}</span>}
+          {(o.hint || o.soon) && <span className="cs-sr" id={`${id}-${i}-d`}>{[o.hint, o.soon].filter(Boolean).join(", ")}</span>}
         </label>
       ))}
     </fieldset>
