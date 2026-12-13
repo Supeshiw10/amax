@@ -38,7 +38,7 @@
 .cs-acts .btn-continue{margin-left:auto}
 .cs-sum{border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:12px 14px}
 .cs-sum h3{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
-.cs-sum dl{margin:0;display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center}
+.cs-sum dl{margin:0;display:grid}
 .cs-sum dt{color:var(--ink-2);font-size:12.5px}
 .cs-sum dd{margin:0;font-weight:600;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
 .cs-sum dd.cs-none{color:var(--ink-3);font-weight:500}
@@ -65,3 +65,10 @@
 .cs-hero{border-radius:18px;padding:14px;background:linear-gradient(135deg,var(--violet-soft),var(--card) 75%);box-shadow:0 0 0 1px var(--line)}
 .cs-hero-q{margin:0 0 4px;font-size:18px;line-height:1.25;color:var(--chip-agent)}
 .cs-hero p{margin:0;color:var(--ink-2);font-size:13.5px}
+.cs-sum dl>div{display:grid;grid-template-columns:42% 1fr;gap:8px;padding:5px 0;align-items:center}
+.cs-sum dd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cs-center{justify-content:center;margin-top:4px}
+.cs-done-acts .btn.primary{background:var(--violet-soft);border-color:var(--chip-agent);color:var(--chip-agent);display:flex}
+.cs-done-acts p{margin:0!important}
+.cs-done-acts .c-answers{flex-direction:column;margin-top:0}
+.cs-sum-acts .btn-continue::before{content:"✓" / ""}

@@ -11,7 +11,7 @@ import { FormQuestion } from "./FormQuestion";
 import { FormStart } from "./FormStart";
 import { asking, startStage } from "./ask-step";
 import { missingRequired } from "./form-when";
-import { press, summaryLines, type Press, type Stage } from "./review-step";
+import { press, reviewLines, type Press, type Stage } from "./review-step";
 
 type Props = {
   form: Form; input: Record<string, unknown>; fallback: string; busy: boolean; note?: string; field?: string; onConfirm: (edits: Edits) => void; onEdit: () => void; onCancel: () => void; onCheck: (edits: Edits) => Promise<FieldCheck>;
@@ -60,7 +60,7 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
   if (stage === "start" && form.ask?.start) return <FormStart start={form.ask.start} onPick={() => setStage(asking(form, values, []) ? "ask" : "summary")} onCancel={() => go("cancel")} />;
   if (stage === "ask") return <FormQuestion form={form} values={values} check={check} verified={verified} checking={checking} busy={busy} onValue={onValue} onDone={() => go("add")} onFill={() => go("fill")} onCancel={() => go("cancel")} />;
   if (form.review && stage === "summary") {
-    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={summaryLines(form, values)} warning={check.warn?.message} busy={busy}
+    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={reviewLines(form, values)} warning={check.warn?.message} button={form.review.button} busy={busy}
       onEdit={() => go("edit")} onCancel={() => go("cancel")} onConfirm={() => go("confirm")} />;
   }
   return (

@@ -296,7 +296,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     // 076: on a choice card, once one option is done or the card is cancelled, every other option is closed too (the
     // server has recorded them as not chosen or cancelled).
     const sibling = (x: Entry) => x.kind === "confirm" && !!action.choice && x.action.choice?.id === action.choice.id && x.action.id !== action.id && x.state === "open";
-    const apply = (o: CardOutcome) => setLog((l) => l.map((x) => (x.kind === "confirm" && x.action.id === action.id ? { ...x, ...o }
+    const named = (o: CardOutcome) => (o.state === "done" && edits ? { action: { ...action, input: { ...action.input, ...edits } } } : {});
+    const apply = (o: CardOutcome) => setLog((l) => l.map((x) => (x.kind === "confirm" && x.action.id === action.id ? { ...x, ...o, ...named(o) }
       : (o.state === "done" || o.state === "cancelled") && sibling(x) ? { ...x, state: "cancelled" as const, note: undefined } : x)));
     try {
       // The server says what the card is now: done, cancelled, back open to retry, or an error.
