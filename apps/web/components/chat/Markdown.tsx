@@ -14,10 +14,7 @@ const kindOf = (text: string) => (isKind(OVER_SRC, text) ? "over" : isKind(GOOD_
 const WARN = /are you sure\?/i;
 const overs = (text: string, key: string): ReactNode[] =>
   text.split(PAINT).map((p, i) => (i % 2 ? <span key={`${key}-o${i}`} className={kindOf(p)}>{p}</span> : p));
-function link(part: string, key: string): ReactNode[] {
-  const [label, href] = [part.slice(1, part.indexOf("](")), part.slice(part.indexOf("](") + 2, -1)];
-  return inApp(href) ? [<Link key={key} href={href}>{label}</Link>] : [label];
-}
+const link = (p: string, key: string, at = p.indexOf("](")): ReactNode[] => (inApp(p.slice(at + 2, -1)) ? [<Link key={key} href={p.slice(at + 2, -1)}>{p.slice(1, at)}</Link>] : [p.slice(1, at)]);
 function inline(text: string, key: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(\/[^)\s]*\))/g).flatMap((part, i): ReactNode[] =>
     i % 2 === 1 && part.startsWith("[") ? link(part, `${key}-${i}`)
