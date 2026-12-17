@@ -34,7 +34,10 @@ describe("210 review round 3", () => {
 
 const branch: CardForm = { fields: [{ name: "defaultBranch", label: "Branch", kind: "chips", value: "main", options: [{ value: "main", label: "main" }], other: "other…" },
   { name: "onProbation", label: "Contract type", kind: "chips", value: "no", options: [{ value: "no", label: "Permanent" }, { value: "yes", label: "Probation" }] },
-  { name: "entity", label: "Region", kind: "chips", options: [{ value: "Lumen Labs Lanka", label: "Sri Lanka" }] }] };
+  { name: "entity", label: "Region", kind: "chips", options: [{ value: "Lumen Labs Lanka", label: "Sri Lanka" }] },
+  { name: "managerEmployeeNo", label: "Manager", kind: "pick", options: [{ value: "LL-0101", label: "Maya (fictional)" }] },
+  { name: "title", label: "Role", kind: "pick", options: [{ value: "QA engineer", label: "QA engineer" }], free: true },
+  { name: "department", label: "Department", kind: "pick", options: [{ value: "Engineering", label: "Engineering" }], add: "+ Add new department" }] };
 
 describe("210 review round 4: how a choice question starts", () => {
   it.each([
@@ -43,6 +46,10 @@ describe("210 review round 4: how a choice question starts", () => {
     ["no value, so the field's own", {}, "defaultBranch", "main"],
     ["an unlisted value falls back to a listed default", { onProbation: "maybe" }, "onProbation", "no"],
     ["an unlisted value with no default starts empty", { entity: "Narnia" }, "entity", ""],
+    ["a manager not in a closed pick list starts empty", { managerEmployeeNo: "Someone the model made up" }, "managerEmployeeNo", ""],
+    ["a listed manager is kept", { managerEmployeeNo: "LL-0101" }, "managerEmployeeNo", "LL-0101"],
+    ["a new role on a free pick is kept", { title: "Data steward" }, "title", "Data steward"],
+    ["a new department on a pick that can add is kept", { department: "Research" }, "department", "Research"],
   ])("%s", (_name, input, field, want) => {
     expect(startValues(branch, input)[field]).toBe(want);
   });
