@@ -13,8 +13,8 @@ export function refusalOf(form: CardForm, message?: string, field?: string): { c
   return onForm(form, field) ? { check: { field, message, ...warned } } : { check: warned, notice: message };
 }
 
-export function checkResultOf(result: FieldCheck): { check: FieldCheck; notice?: string; note?: string; verified: boolean } {
-  if (result.transient) return { check: {}, notice: result.message, verified: false };
+export function checkResultOf(result: FieldCheck, before?: FieldCheck): { check: FieldCheck; notice?: string; note?: string; verified: boolean } {
+  if (result.transient) return { check: before?.warn ? { warn: before.warn } : {}, notice: result.message, verified: false };
   if (result.message) return { check: result, verified: false };
   return { check: result.warn ? { warn: result.warn } : {}, verified: true, ...(result.note ? { note: result.note } : {}) };
 }

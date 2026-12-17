@@ -10,19 +10,20 @@ import type { Values } from "./form-values";
 import { summaryLines } from "./review-step";
 
 type Props = {
-  form: CardForm; values: Values; check: FieldCheck; verified: boolean; checking: boolean; busy: boolean;
+  form: CardForm; values: Values; check: FieldCheck; verified: boolean; checking: boolean; busy: boolean; notice?: string; info?: string;
   onValue: (name: string, value: string) => void; onDone: () => void; onFill: () => void; onCancel: () => void;
 };
 
 const FOCUSABLE = "input:not([type=hidden]):not([disabled]), button:not([disabled])";
 
-export function FormQuestion({ form, values, check, verified, checking, busy, onValue, onDone, onFill, onCancel }: Props) {
+export function FormQuestion({ form, values, check, verified, checking, busy, notice, info, onValue, onDone, onFill, onCancel }: Props) {
   const [answered, setAnswered] = useState<string[]>([]), [queued, setQueued] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const now = asking(form, values, answered);
   const name = now?.field.name;
   const empty = !now || !values[now.field.name]?.trim();
   const stale = check.field === name && (checking || empty), wrong = check.field === name && Boolean(check.message) && !stale;
+  const elsewhere = check.message && check.field !== name && !checking ? check.message : undefined;
   const blocked = busy || checking || wrong || empty;
   function next() {
     if (checking && !busy && !empty) return setQueued(true);
@@ -48,6 +49,8 @@ export function FormQuestion({ form, values, check, verified, checking, busy, on
         <p className="cq-ask" aria-live="polite">{now.question}</p>
         {now.confirm && <p className="cc-help">Check this one before you go on.</p>}
       </AskBubble>
+      {(notice ?? elsewhere) && <p className="err" role="alert">{notice ?? elsewhere}</p>}
+      {info && <p className="cc-help" aria-live="polite">{info}</p>}
       <div ref={box}><Field key={now.field.name} asked field={now.field} fields={form.fields} values={values} check={stale ? { ...check, message: undefined } : check} verified={verified} disabled={busy} onValue={onValue} /></div>
       <div className="cs-acts">
         <button className="cc-quiet" type="button" onClick={onFill}>Fill it all at once</button>

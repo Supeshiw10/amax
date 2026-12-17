@@ -97,7 +97,7 @@ export type ToolService = { spec: { name: string } };
 
 /** `copy` (116): the card offers a Copy button for the value (a URL to paste elsewhere). */
 export type CardLine = { label: string; value: string; copy?: boolean };
-export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; send?: boolean; card?: boolean; answer?: Record<string, string>; icon?: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; card?: boolean; answer?: Record<string, string>; icon?: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
 export type ChatWelcome = { assistant: string; intro: string; subject: string };
 /** 073: what chat offers for a pinned record, keyed by the pin's read tool: e.g. "Approve this timesheet" for a pinned week. */
 export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string }[]> };
@@ -172,7 +172,7 @@ export type McpToolDef = {
    * A write tool's check when chat proposes its card, before the person types anything (053). Throw
    * a ToolError (code invalid_input) to refuse the card; its message is what the model is told.
    */
-  propose?: (viewer: never, input: never) => Promise<void>;
+  propose?: (viewer: never, input: never, at?: { draft?: boolean }) => Promise<void>;
   /**
    * What a write tool's confirm card says, in the person's words (070 amendment 2): a title and labelled
    * lines read from the stored record. Without it, the card shows the description and the raw input.

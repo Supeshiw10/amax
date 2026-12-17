@@ -10,11 +10,11 @@ import { date, inScope, inScopeFrom, personByNo } from "./records";
 import { linkableAccount } from "./link";
 import { entityZoneSet } from "@amax/workflows";
 import { entityToday, noZone, unzonedEntities } from "./zones";
-import { isNewDepartment, openProbation, probationProblem } from "./probation-on-add";
+import { isNewDepartment, onProbationOf, openProbation, probationProblem } from "./probation-on-add";
+import { COUNTRY } from "./region-of";
 
 const initialsOf = (name: string) => name.trim().split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
-const COUNTRY: Record<string, string> = { "sri lanka": "LK", australia: "AU" };
 
 /**
  * The add_person card's word, as the entity is picked: the refusal addPerson would give for an entity with no zone, or why
@@ -60,9 +60,10 @@ export const addPerson = defineService({
     name: z.string().min(2), title: z.string().min(1), department: z.string().min(1), entity: z.string().min(2), joinedOn: date.optional(),
     managerEmployeeNo: z.string().optional(), contract: z.enum(CONTRACTS).default("permanent"), fte: z.number().gt(0).max(1).default(1),
     grade: z.string().optional(), workEmail: z.string().email().optional(), baseSalary: z.string().regex(/^\d+(\.\d+)?$/).optional(),
-    onProbation: z.enum(["yes", "no"]).default("no"), probationEndsOn: date.optional(),
+    onProbation: z.enum(["yes", "no"]).optional(), probationEndsOn: date.optional(),
   }),
-  async run(tx, input, ctx) {
+  async run(tx, raw, ctx) {
+    const input = { ...raw, onProbation: onProbationOf(raw) };
     const e = await entityOf(tx, input.entity);
     const outside = addScopeProblem(viewerOf(ctx), e, input.department);
     if (outside) throw new AddScopeError(outside.message);

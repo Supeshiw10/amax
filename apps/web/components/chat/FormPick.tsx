@@ -44,7 +44,7 @@ export function FormPick({ field, value, error, disabled, onChange }: Props) {
       const step = e.key === "ArrowDown" ? 1 : -1;
       setActive((a) => (items.length ? (a + step + items.length) % items.length : 0));
     } else if (e.key === "Enter" && open && items.length) { e.preventDefault(); choose(active); }
-    else if (e.key === "Escape") setOpen(false);
+    else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); }
   }
 
   const listId = `${id}-list`;

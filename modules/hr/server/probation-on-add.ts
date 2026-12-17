@@ -7,9 +7,11 @@ type ProbationInput = { onProbation?: "yes" | "no"; probationEndsOn?: string; jo
 export const NO_END = "Pick when their probation ends";
 export const END_BEFORE_START = "Pick a probation end date after the start date";
 
-export function probationProblem(a: ProbationInput): { field: string; message: string } | undefined {
-  if (a.onProbation !== "yes") return undefined;
-  if (!a.probationEndsOn) return { field: "probationEndsOn", message: NO_END };
+export const onProbationOf = (a: ProbationInput): "yes" | "no" => a.onProbation ?? (a.probationEndsOn ? "yes" : "no");
+
+export function probationProblem(a: ProbationInput, draft = false): { field: string; message: string } | undefined {
+  if (onProbationOf(a) !== "yes") return undefined;
+  if (!a.probationEndsOn) return draft ? undefined : { field: "probationEndsOn", message: NO_END };
   if (!isDate(a.probationEndsOn)) return { field: "probationEndsOn", message: "Enter a real date, like 2027-01-05" };
   if (a.joinedOn && a.probationEndsOn <= a.joinedOn) return { field: "probationEndsOn", message: END_BEFORE_START };
   return undefined;

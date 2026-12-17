@@ -21,6 +21,7 @@ import { Suggestions } from "./Suggestions";
 import { Welcome, welcomeText } from "./Welcome";
 import { whileBusy } from "./while-busy";
 import { readPage } from "./page-read";
+import { closesDrawer } from "./chat-keys";
 import { FILLABLE, firstEmpty, openFormCard } from "./open-card";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
@@ -73,7 +74,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   const [history, setHistory] = useState<{ items: ConversationSummary[]; error?: string } | null>(null);
   // 070 amendment 4: the page chat is open on, read again after each turn so suggestions follow the record's state.
   const pathname = usePathname();
-  const [page, setPage] = useState<PageInfo | null>(null);
+  const [page, setPage] = useState<PageInfo | null>(null), pageFor = useRef<string | null>(null);
   const convo = useRef<string | undefined>(undefined);
   const input = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -154,7 +155,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     let live = true;
     // 073: what is pinned shapes the suggestions too (a pinned week offers its approve or remind).
     const pinned = pinsNow.current.filter((x) => !x.unavailable).map(({ tool, args }) => ({ tool, args }));
-    void readPage(() => pageContext(pathname, userId, pinned), setPage, () => live);
+    const fresh = pageFor.current === pathname;
+    void readPage(() => pageContext(pathname, userId, pinned), (p) => { pageFor.current = pathname; setPage(p); }, () => live, undefined, () => { if (!fresh) { pageFor.current = pathname; setPage(null); } });
     return () => { live = false; };
   }, [open, signedIn, pathname, log.length, userId, pinsKey]);
 
@@ -221,7 +223,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (!closesDrawer(e)) return;
       e.preventDefault();
       if (history) { setHistory(null); input.current?.focus({ preventScroll: true }); } else close();
     };
@@ -358,7 +360,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   }
   const openTool = (tool: string, message: string) => {
     const already = openFormCard(log, tool);
-    if (already) { afterPaint(() => focusCard(already)); return Promise.resolve(); }
+    if (already) { setHistory(null); afterPaint(() => focusCard(already)); return Promise.resolve(); }
     return direct(message, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
   };
   const answerTool = (tool: string, args: Record<string, string>, message: string) => direct(message, () => answerChat({ conversationId: convo.current, tool, args, text: message, as: userId }));
@@ -423,7 +425,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     rec.start();
   }
 
-  const chips = signedIn && !busy && !text && page && !openFormCard(log) && page.suggestions.length > 0 ? <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else if (s.send) void send(s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} /> : null;
+  const chips = signedIn && !busy && !text && page && !openFormCard(log) && page.suggestions.length > 0 ? <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} /> : null;
   const welcome = signedIn && log.length === 0;
 
   return (

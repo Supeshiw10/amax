@@ -36,6 +36,7 @@ describe.skipIf(!hasDb)("205 probation saved with the person (Postgres)", () => 
     await expect(add({ name: "Kavindu Perera", onProbation: "yes" })).rejects.toThrow(NO_END);
     await expect(add({ name: "Kavindu Perera", onProbation: "yes", probationEndsOn: "2026-10-01" })).rejects.toThrow(END_BEFORE_START);
     await expect(refuseAdd(db.maya, { onProbation: "yes", joinedOn: "2026-10-01", probationEndsOn: "2026-09-01" })).rejects.toMatchObject({ field: "probationEndsOn", message: END_BEFORE_START });
+    await expect(refuseAdd(db.maya, { onProbation: "yes" }, { draft: true })).resolves.toBeUndefined();
     await expect(refuseAdd(db.maya, { onProbation: "yes" })).rejects.toBeInstanceOf(ToolError);
   });
 });

@@ -94,9 +94,9 @@ async function load(db: Db, viewer: Viewer, id?: string) {
 // Append-only: a turn runs for seconds, and a confirm or cancel may claim a card or add a note
 // meanwhile. Rewriting the lists from the turn's stale copy would undo that (review round 2).
 export const titleFrom = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 80);
-const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; pending: PendingAction[]; title: string; pins: Pin[] }) =>
+const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; pending: PendingAction[]; title: string; pins?: Pin[] }) =>
   withTenant(db, viewer.tenantId, (tx) => tx.execute(sql`update chat.conversation set messages = messages || ${JSON.stringify(add.messages)}::jsonb,
-    pending = pending || ${JSON.stringify(add.pending)}::jsonb, title = coalesce(title, ${add.title}), pins = ${JSON.stringify(add.pins)}::jsonb,
+    pending = pending || ${JSON.stringify(add.pending)}::jsonb, title = coalesce(title, ${add.title}), pins = coalesce(${add.pins ? JSON.stringify(add.pins) : null}::jsonb, pins),
     updated_at = now() where id = ${id} and user_id = ${viewer.userId}`));
 
 /** Take action on an agent suggestion: amax speaks first. The context is saved as a hidden note ("Pinned context:", never
@@ -104,7 +104,7 @@ const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; 
 export async function askFirst(db: Db, viewer: Viewer, opts: { conversationId?: string; context: string; question: string }) {
   const convo = await load(db, viewer, opts.conversationId);
   await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: `Pinned context: ${opts.context}` }] }, { role: "assistant", content: [{ type: "text", text: opts.question }] }],
-    pending: [], title: titleFrom(opts.question), pins: [] });
+    pending: [], title: titleFrom(opts.question) });
   return convo.id;
 }
 
@@ -121,7 +121,7 @@ export const openCard = (db: Db, registry: Registry, viewer: Viewer, opts: { con
     const reply = action.form?.ask?.lead ?? CARD_OPENED;
     const convo = await load(db, viewer, opts.conversationId);
     await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
-      pending: [action], title: titleFrom(opts.text), pins: [] });
+      pending: [action], title: titleFrom(opts.text) });
     return { conversationId: convo.id, reply, pending: [action] };
   });
 
@@ -134,7 +134,7 @@ export const answerChip = (db: Db, registry: Registry, viewer: Viewer, opts: { c
     if (typeof reply !== "string") throw new Error(`${opts.tool} gave no reply to show`);
     const convo = await load(db, viewer, opts.conversationId);
     await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
-      pending: [], title: titleFrom(opts.text), pins: [] });
+      pending: [], title: titleFrom(opts.text) });
     return { conversationId: convo.id, reply };
   });
 
@@ -198,7 +198,7 @@ const UNDECLARED = { status: "not_proposed", note: "No confirm card was made: th
 // card is made, so the person never types a value for a write that is bound to be refused.
 async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>) {
   try {
-    await t.propose?.(viewer as never, input as never);
+    await t.propose?.(viewer as never, input as never, { draft: true });
     return null;
   } catch (e) {
     if (e instanceof ToolError && (e.code === "invalid_input" || e.code === "forbidden")) return { status: "not_proposed", note: `No confirm card was made: ${e.message.replace(/\.$/, "")}.` };

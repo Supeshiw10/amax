@@ -5,7 +5,7 @@ import type { CardForm as Form } from "@amax/core";
 import type { Edits, FieldCheck } from "@amax/chat";
 import { CHECK_FAILED } from "@amax/chat/field-check";
 import { CardForm } from "./CardForm";
-import { checkResultOf, confirmLabel, edited, fill, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
+import { checkResultOf, confirmLabel, edited, fill, generalOf, refusalOf, startTyped, startValues, withValue, type Values } from "./form-values";
 import { FormReview } from "./FormReview";
 import { FormQuestion } from "./FormQuestion";
 import { FormStart } from "./FormStart";
@@ -39,8 +39,8 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
     setChecking(true);
     setVerified(false);
     timer.current = setTimeout(async () => {
-      const r = checkResultOf(await timed(onCheck(edited(form, next))));
-      if (n === asked.current) { setCheck(r.check); setNotice(r.notice); setInfo(r.note); setVerified(r.verified); setChecking(false); }
+      const res = await timed(onCheck(edited(form, next))), r = checkResultOf(res);
+      if (n === asked.current) { setCheck((before) => checkResultOf(res, before).check); setNotice(r.notice); setInfo(r.note); setVerified(r.verified); setChecking(false); }
     }, 350);
   }
 
@@ -58,9 +58,10 @@ export function FormConfirm({ form, input, fallback, busy, note, field, onConfir
     if (step.send === "confirm") onConfirm(edited(form, values)); else if (step.send === "cancel") onCancel();
   }
   if (stage === "start" && form.ask?.start) return <FormStart start={form.ask.start} onPick={() => setStage(asking(form, values, []) ? "ask" : "summary")} onCancel={() => go("cancel")} />;
-  if (stage === "ask") return <FormQuestion form={form} values={values} check={check} verified={verified} checking={checking} busy={busy} onValue={onValue} onDone={() => go("add")} onFill={() => go("fill")} onCancel={() => go("cancel")} />;
+  const said = { notice: notice ?? generalOf(form, check), info: checking ? undefined : info };
+  if (stage === "ask") return <FormQuestion form={form} values={values} check={check} verified={verified} checking={checking} busy={busy} {...said} onValue={onValue} onDone={() => go("add")} onFill={() => go("fill")} onCancel={() => go("cancel")} />;
   if (form.review && stage === "summary") {
-    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={reviewLines(form, values)} warning={check.warn?.message} button={form.review.button} busy={busy}
+    return <FormReview title={fill(form.review.title, values)} lead={form.review.lead && fill(form.review.lead, values)} lines={reviewLines(form, values)} warning={check.warn?.message} button={form.review.button} busy={busy} blocked={blocked} notice={notice ?? check.message} info={said.info}
       onEdit={() => go("edit")} onCancel={() => go("cancel")} onConfirm={() => go("confirm")} />;
   }
   return (

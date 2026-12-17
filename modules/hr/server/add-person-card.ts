@@ -10,6 +10,7 @@ import { linkableAccount } from "./link";
 import { probationProblem } from "./probation-on-add";
 import { entityOf, zoneNote } from "./services";
 import { addScopeProblem, canAddIn, canAddTo } from "./add-scope";
+import { regionFor } from "./region-of";
 
 export const AddPersonInput = z.object({ name: z.string().min(2, "Enter their full name"), title: z.string().min(1, "Enter their role"),
   department: z.string().min(1, "Pick a department, or add a new one"), entity: z.string().min(2, "Pick Sri Lanka or Australia"), joinedOn: z.string().optional(),
@@ -30,8 +31,8 @@ export const linkNote = async (v: Viewer, a: Partial<AddPerson>) => {
 
 const entityNamed = (v: Viewer, entity?: string) => !entity ? undefined : withTenant(getRuntime().db, v.tenantId, (tx) => entityOf(tx, entity)).catch(() => undefined);
 
-export async function refuseAdd(v: Viewer, a: Partial<AddPerson>) {
-  const problem = addScopeProblem(v, await entityNamed(v, a.entity), a.department) ?? probationProblem(a);
+export async function refuseAdd(v: Viewer, a: Partial<AddPerson>, at?: { draft?: boolean }) {
+  const problem = addScopeProblem(v, await entityNamed(v, a.entity), a.department) ?? probationProblem(a, at?.draft);
   if (problem) throw new ToolError(problem.message, "invalid_input", problem.field);
 }
 
@@ -48,8 +49,8 @@ const options = (values: string[]) => values.map((v) => ({ value: v, label: v })
 export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<ToolCard> {
   const all = await personOptions(v);
   const o = { ...all, regions: all.regions.filter((r) => canAddIn(v, r.id)), departments: all.departments.filter((d) => canAddTo(v, d)) };
-  const region = o.regions.find((r) => r.name === a.entity) ?? o.regions[0];
-  const [note, warn] = await Promise.all([linkNote(v, { ...a, entity: a.entity ?? region?.name }), sameNameWarning(v, a)]);
+  const region = regionFor(o.regions, a.entity) ?? (a.entity ? undefined : o.regions[0]);
+  const [note, warn] = await Promise.all([linkNote(v, { ...a, entity: region?.name ?? a.entity }), sameNameWarning(v, a)]);
   const fields: CardField[] = [
     { name: "name", label: "Name", kind: "text" },
     { name: "title", label: "Role", kind: "pick", options: options(o.titles), free: true, add: "+ Add new role" },
