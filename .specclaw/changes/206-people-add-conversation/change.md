@@ -1,6 +1,6 @@
 # People: Add person as a conversation, one question at a time with the card's own controls
 
-**Change:** 206-people-add-conversation · **Created:** 2026-12-11 · **Review:** change
+**Change:** 206-people-add-conversation · **Created:** 2026-12-11 · **Review:** covered-by 210-people-add-conversation-polish
 
 **Source:** `docs/requirements/amax_PRD_People_v1.3.md`, Part A: FR-04.3, FR-05, FR-06 (summary and Confirm) and FR-08
 (no letter, "Fill it all at once", AI off). Decisions D6 and D7. Stacked on 205 (branch `specclaw/205-people-add-person`).

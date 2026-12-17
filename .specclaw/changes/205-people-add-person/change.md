@@ -1,6 +1,6 @@
 # People: Add person card, live figures, People management list, joiner and probation statuses
 
-**Change:** 205-people-add-person · **Created:** 2026-12-06 · **Review:** change
+**Change:** 205-people-add-person · **Created:** 2026-12-06 · **Review:** covered-by 210-people-add-conversation-polish
 
 Size waiver: one feature from PFR v0.2, granted by the product owner 2026-12-11. The shared card controls (typeahead,
 dates, summary step) ship with the People screens they serve; splitting them after the build would only reorder

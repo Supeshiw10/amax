@@ -1,6 +1,6 @@
 # Chat: a personal welcome, by name, time of day and page
 
-**Change:** 209-chat-welcome · **Created:** 2026-12-12 · **Review:** change
+**Change:** 209-chat-welcome · **Created:** 2026-12-12 · **Review:** covered-by 210-people-add-conversation-polish
 
 **Source:** the product owner's welcome-screen request (2026-12-12) with its reference image
 (Amax_People_Assistant_Onboarding_UI.png). Stacked on `feature/people-add-person` at `ec8809c5` (205 and 206).

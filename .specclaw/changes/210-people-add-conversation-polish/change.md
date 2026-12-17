@@ -292,3 +292,23 @@ Commands (exit codes):
 Screenshots (`shots/`): app.png (start), q-dates.png, q-contract.png, q-length.png, summary.png, done.png, app-dark.png, app-mobile.png, and mock.png (mock section 210). The app matches the mock's layout and states. Small differences: answer bubbles show the date only ("14 Dec 2026", not "Next Monday (14 Dec 2026)"), the summary says "Probation" without "(6 months)", the start hero has no robot, and the date options have no calendar icon.
 
 Quality: not_run (build, 2026-12-13): `specclaw-quality-scan` stopped in jq with "Argument list too long" on Windows, so there was no duplicate count and no refactor.
+
+### Review loop (specclaw-review, 2026-12-17 to 2026-12-18)
+
+One loop on `feature/people-add-person` reviewed the whole PR A branch: **205-people-add-person, 206-people-add-conversation, 209-chat-welcome and 210-people-add-conversation-polish**. 205, 206 and 209 declare `**Review:** covered-by 210-people-add-conversation-polish` (the product owner's choice, 2026-12-17), because a round without `--since` always reviews the whole branch.
+
+- Pass 1 (round 2, bc05d262): 0 blockers, 11 majors, 3 minors. All 11 majors fixed in 58fa5453, each with a table-driven test.
+- Pass 2 (round 3, --since bc05d262): 4 majors, 2 minors. Fixed in d87ccd78 (Edge e2e for Escape, History and a failed page read; service test for probation inference).
+- Pass 3 (round 5, --since 58fa5453): escalate (exit 4) on the region start value, 2 majors. Stopped and asked; the product owner chose the redesign: one start rule for choice questions and a region refusal at edit and confirm (fe01736d).
+- Pass 4 (round 6, --since d87ccd78): 1 major (closed pick lists), fixed in a8cd3e49; 1 pre-existing major and 1 minor to follow-ups.md.
+- Final pass (round 7, --final, a8cd3e49): 0 blockers, 3 majors, 7 minors.
+- Rounds 1 and 4 returned not_run (Windows could not start `claude`; then a reply with no findings) and are not counted. 5 counted passes, the cap.
+- Fix proof: not proven, because no `review.test_command` is configured; every fix's test was checked by hand to fail without its fix.
+
+**Stop at the five-pass cap (AGENTS.md).** No blocker is open. The product owner chose (2026-12-18) to record the stop and go to the PR. Open majors after the final pass, for a later change:
+- `modules/hr/server/add-person-card.ts:19`: the card checks don't validate `joinedOn` as YYYY-MM-DD or `workEmail` as an email, so a bad value fails only at Confirm and the card closes instead of returning to the field.
+- `modules/hr/ui/Directory.tsx:11`: the list says "All N people" when the query is capped at 1000 rows.
+- `modules/hr/server/add-person-options.ts:17`: two entities in one country get the same region label (also in follow-ups.md, pre-existing).
+- The 7 minors are in follow-ups.md.
+
+`specclaw-review verdict --change 210-people-add-conversation-polish`: OPEN, exit 1 (the final pass was not clean), so no clean-loop PR status.
