@@ -28,8 +28,11 @@ export const initialsOf = (text: string) => {
   return `${word.slice(0, 1)}${word.slice(1).replace(/[AEIOU]/g, "").slice(0, 2)}`;
 };
 
+const startOf = (f: CardField, given: unknown) =>
+  f.kind === "chips" && f.value && given !== undefined && !f.options.some((o) => o.value === String(given)) ? f.value : given ?? f.value;
+
 export const startValues = (form: CardForm, input: Record<string, unknown>): Values =>
-  startDates(form, Object.fromEntries(form.fields.map((f) => [f.name, String(input[f.name] ?? f.value ?? "")])));
+  startDates(form, Object.fromEntries(form.fields.map((f) => [f.name, String(startOf(f, input[f.name]) ?? "")])));
 
 export const startTyped = (form: CardForm, values: Values) => new Set(form.fields
   .filter((f) => f.kind === "text" && f.follow && values[f.name] && values[f.name] !== initialsOf(values[f.follow] ?? ""))

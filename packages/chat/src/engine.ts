@@ -196,9 +196,9 @@ const UNDECLARED = { status: "not_proposed", note: "No confirm card was made: th
 
 // A write tool's own check at proposal time (053): its ToolError message goes to the model, and no
 // card is made, so the person never types a value for a write that is bound to be refused.
-async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>) {
+async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>, draft = false) {
   try {
-    await t.propose?.(viewer as never, input as never, { draft: true });
+    await t.propose?.(viewer as never, input as never, draft ? { draft } : undefined);
     return null;
   } catch (e) {
     if (e instanceof ToolError && (e.code === "invalid_input" || e.code === "forbidden")) return { status: "not_proposed", note: `No confirm card was made: ${e.message.replace(/\.$/, "")}.` };
@@ -213,7 +213,7 @@ async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<str
 export type Proposed = { action: PendingAction } | { refused: { status: string; note: string } };
 export async function proposeWrite(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>, choice?: Choice): Promise<Proposed> {
   if (!serviceNames(t).length) return { refused: UNDECLARED };
-  const refused = await proposeCheck(t, viewer, input);
+  const refused = await proposeCheck(t, viewer, input, Boolean(t.draft) && !choice);
   if (refused) return { refused };
   // The step comes first (053): a card is shown only once its pending step is in the trace, so a
   // step that can't be written means nothing was proposed, and the model is told exactly that.

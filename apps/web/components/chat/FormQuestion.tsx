@@ -23,7 +23,8 @@ export function FormQuestion({ form, values, check, verified, checking, busy, no
   const name = now?.field.name;
   const empty = !now || !values[now.field.name]?.trim();
   const stale = check.field === name && (checking || empty), wrong = check.field === name && Boolean(check.message) && !stale;
-  const elsewhere = check.message && check.field !== name && !checking ? check.message : undefined;
+  const unasked = Boolean(check.field) && form.fields.some((f) => f.name === check.field) && !values[check.field!]?.trim();
+  const elsewhere = check.message && check.field !== name && !checking && !unasked ? check.message : undefined;
   const blocked = busy || checking || wrong || empty;
   function next() {
     if (checking && !busy && !empty) return setQueued(true);

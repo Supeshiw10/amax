@@ -49,7 +49,7 @@ const options = (values: string[]) => values.map((v) => ({ value: v, label: v })
 export async function addPersonCard(v: Viewer, a: Partial<AddPerson>): Promise<ToolCard> {
   const all = await personOptions(v);
   const o = { ...all, regions: all.regions.filter((r) => canAddIn(v, r.id)), departments: all.departments.filter((d) => canAddTo(v, d)) };
-  const region = regionFor(o.regions, a.entity) ?? (a.entity ? undefined : o.regions[0]);
+  const found = regionFor(all.regions, a.entity), region = a.entity ? o.regions.find((r) => r.id === found?.id) : o.regions[0];
   const [note, warn] = await Promise.all([linkNote(v, { ...a, entity: region?.name ?? a.entity }), sameNameWarning(v, a)]);
   const fields: CardField[] = [
     { name: "name", label: "Name", kind: "text" },

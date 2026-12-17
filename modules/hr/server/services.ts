@@ -11,7 +11,7 @@ import { linkableAccount } from "./link";
 import { entityZoneSet } from "@amax/workflows";
 import { entityToday, noZone, unzonedEntities } from "./zones";
 import { isNewDepartment, onProbationOf, openProbation, probationProblem } from "./probation-on-add";
-import { COUNTRY } from "./region-of";
+import { matchEntity } from "./region-of";
 
 const initialsOf = (name: string) => name.trim().split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
@@ -31,15 +31,11 @@ export class EntityLookupError extends Error {}
 
 /** Exactly one legal entity: by id or full name first, else by country (name or code). Never a guess. */
 export async function entityOf(tx: Tx, entity: string) {
-  const key = entity.trim();
-  const code = COUNTRY[key.toLowerCase()] ?? key;
-  const rows = await tx.execute(sql`select id, name, country, base_currency, (id::text = ${key} or lower(name) = lower(${key})) as exact
-    from core.legal_entity where id::text = ${key} or lower(name) = lower(${key}) or lower(country) = lower(${code})`);
-  const exact = rows.filter((r) => r.exact);
-  const hits = exact.length ? exact : rows;
-  if (!hits.length) throw new EntityLookupError(`no legal entity ${key}`);
-  if (hits.length > 1) throw new EntityLookupError(`${key} matches ${hits.length} legal entities: give the entity's full name`);
-  return hits[0];
+  const rows = await tx.execute(sql`select id::text as id, name, country, base_currency from core.legal_entity`);
+  const m = matchEntity(rows.map((r) => ({ ...r, id: String(r.id), name: String(r.name), country: String(r.country) })), entity);
+  if ("none" in m) throw new EntityLookupError(`no legal entity ${entity.trim()}`);
+  if ("many" in m) throw new EntityLookupError(`${entity.trim()} matches ${m.many} legal entities: give the entity's full name`);
+  return m.hit as Record<string, unknown>;
 }
 
 /** Next employee number in the entity's series (LL-0641 after LL-0640), serialised per tenant. */
