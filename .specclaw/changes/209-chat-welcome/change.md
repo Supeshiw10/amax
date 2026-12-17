@@ -250,3 +250,5 @@ Screenshots:
 The app matches the mock: the pill, the robot, the greeting and its subtitle, the intro, "Try asking me…", the five icon pills in order, and the placeholder. The live greeting pair differs from the mock's examples, because it's picked from the table at run time.
 
 Quality: not_run (specclaw-quality-scan exit 126: jq "Argument list too long" on Windows, as in 206)
+
+- Re-verified 2026-12-18 after the review loop, with 210 at 7c7e273e and 3020363b: PASS. Lint, build, unit tests and Edge e2e 12/12 on a fresh `amax_e2e`. Details in 210's `## Verify` ("Re-verify after the review loop").

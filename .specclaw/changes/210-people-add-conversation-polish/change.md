@@ -312,3 +312,15 @@ One loop on `feature/people-add-person` reviewed the whole PR A branch: **205-pe
 - The 7 minors are in follow-ups.md.
 
 `specclaw-review verdict --change 210-people-add-conversation-polish`: OPEN, exit 1 (the final pass was not clean), so no clean-loop PR status.
+
+### Re-verify after the review loop (2026-12-18, at 7c7e273e and 3020363b)
+
+The review fixes changed the chat form and keyboard behaviour, so 205, 206, 209 and 210 were verified again on this branch. **Verdict: PASS** for every AC above, with the review loop stopped at the cap (open majors above).
+
+- `specclaw-validate-change` 0 for all four changes. `pnpm lint` 0; `pnpm build` 0.
+- Unit tests at 7c7e273e: chat 75/75, hr 138/138, ui 2/2, web 531/531; core 194/195 (`ac5-adapters`, Windows only, as before). Postgres tests ran on throwaway `amax_test_*` databases.
+- Edge e2e on a freshly reset `amax_e2e` (port 3501), 12/12: one-card-205, people-205, suggestions ×2, add-conversation-206, add-person-mobile-210, add-person-polish-210, chat-welcome-209, chips-after-add, and the 3 new review-keys-210 tests (Escape closes an open pick list first; an open card asked for again closes History; a failed page read drops the last page's suggestions).
+- `specclaw-preset-check .` exit 1 for the repo. At 7c7e273e it found one new finding: the round-2 link fix had taken `Markdown.tsx` to 81 lines. 3020363b folds that helper into one line (78 lines); the count is back to 4726, and web 531/531, `tsc` and lint pass again. No finding is on a line the review fixes added, except the lengths of files that were already over 80 lines (`Chat.tsx`, `modules/hr/server/services.ts`, which went from 151 to 148).
+- `specclaw-quality-scan . --gate` exit 126: not_run (jq on Windows, as before).
+- `specclaw-verify size` exit 0 for all four: 4888 production lines against origin/main @ 486c06a352, over the 400 cap, with each change's waiver line.
+- Screenshot `shots/app-head.png`: the question stage (2 of 7, Role pick list open) at HEAD. It matches mock section 210; the only visible change from the review is that the closed pick list starts empty.

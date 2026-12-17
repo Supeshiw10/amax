@@ -423,3 +423,5 @@ Plan splits the tasks in this order:
 - Review: `specclaw-review` isn't installed; `specclaw-suggest review` printed the install tip.
 - Screenshots: `shots/app.png`, `shots/app-chips.png`, `shots/app-card.png`, `shots/app-card-dark.png` (Maya, the e2e data pinned to 16 Oct 2026), and `shots/mock.png`. Compared by Claude: same layout, cards, charts, People management list and Add person card as the mock.
 - The local `amax` database was never written to: 202 People records before and after (Sri Lanka 175 active + 14 left, Australia 13).
+
+- Re-verified 2026-12-18 after the review loop, with 210 at 7c7e273e and 3020363b: PASS. Lint, build, unit tests and Edge e2e 12/12 on a fresh `amax_e2e`. Details in 210's `## Verify` ("Re-verify after the review loop").

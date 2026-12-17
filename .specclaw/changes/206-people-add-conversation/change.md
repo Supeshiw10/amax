@@ -129,3 +129,5 @@ They match mock section 206 (opening line, one question, n of 7, the 205 control
 count sits above the question instead of beside it.
 
 Quality: not_run — specclaw-quality-scan stops with "jq: Argument list too long" on Windows, so the build refactor step had nothing to act on.
+
+- Re-verified 2026-12-18 after the review loop, with 210 at 7c7e273e and 3020363b: PASS. Lint, build, unit tests and Edge e2e 12/12 on a fresh `amax_e2e`. Details in 210's `## Verify` ("Re-verify after the review loop").
