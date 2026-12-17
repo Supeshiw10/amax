@@ -323,4 +323,5 @@ The review fixes changed the chat form and keyboard behaviour, so 205, 206, 209 
 - `specclaw-preset-check .` exit 1 for the repo. At 7c7e273e it found one new finding: the round-2 link fix had taken `Markdown.tsx` to 81 lines. 3020363b folds that helper into one line (78 lines); the count is back to 4726, and web 531/531, `tsc` and lint pass again. No finding is on a line the review fixes added, except the lengths of files that were already over 80 lines (`Chat.tsx`, `modules/hr/server/services.ts`, which went from 151 to 148).
 - `specclaw-quality-scan . --gate` exit 126: not_run (jq on Windows, as before).
 - `specclaw-verify size` exit 0 for all four: 4888 production lines against origin/main @ 486c06a352, over the 400 cap, with each change's waiver line.
+- `pnpm build` 0 again at 3020363b.
 - Screenshot `shots/app-head.png`: the question stage (2 of 7, Role pick list open) at HEAD. It matches mock section 210; the only visible change from the review is that the closed pick list starts empty.
