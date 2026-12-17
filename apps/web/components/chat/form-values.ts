@@ -2,6 +2,7 @@ import { monthName, monthRange, type CardField, type CardForm } from "@amax/core
 import type { FieldCheck } from "@amax/chat";
 import { followDates, startDates } from "./form-dates";
 import { isShown } from "./form-when";
+import { startOf } from "./form-start";
 
 export type Values = Record<string, string>;
 
@@ -27,9 +28,6 @@ export const initialsOf = (text: string) => {
   const word = words[0] ?? "";
   return `${word.slice(0, 1)}${word.slice(1).replace(/[AEIOU]/g, "").slice(0, 2)}`;
 };
-
-const startOf = (f: CardField, given: unknown) =>
-  f.kind === "chips" && f.value && given !== undefined && !f.options.some((o) => o.value === String(given)) ? f.value : given ?? f.value;
 
 export const startValues = (form: CardForm, input: Record<string, unknown>): Values =>
   startDates(form, Object.fromEntries(form.fields.map((f) => [f.name, String(startOf(f, input[f.name]) ?? "")])));

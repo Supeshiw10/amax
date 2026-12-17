@@ -8,7 +8,8 @@ import { personOptions, sameNameWarning, startChips } from "./add-person-options
 import { ToolError } from "@amax/mcp";
 import { linkableAccount } from "./link";
 import { probationProblem } from "./probation-on-add";
-import { entityOf, zoneNote } from "./services";
+import { zoneNote } from "./services";
+import { entityNamed } from "./region-check";
 import { addScopeProblem, canAddIn, canAddTo } from "./add-scope";
 import { regionFor } from "./region-of";
 
@@ -29,10 +30,10 @@ export const linkNote = async (v: Viewer, a: Partial<AddPerson>) => {
   return notes.length ? notes.join(". ") : undefined;
 };
 
-const entityNamed = (v: Viewer, entity?: string) => !entity ? undefined : withTenant(getRuntime().db, v.tenantId, (tx) => entityOf(tx, entity)).catch(() => undefined);
+
 
 export async function refuseAdd(v: Viewer, a: Partial<AddPerson>, at?: { draft?: boolean }) {
-  const problem = addScopeProblem(v, await entityNamed(v, a.entity), a.department) ?? probationProblem(a, at?.draft);
+  const problem = addScopeProblem(v, await entityNamed(v, a.entity, at?.draft), a.department) ?? probationProblem(a, at?.draft);
   if (problem) throw new ToolError(problem.message, "invalid_input", problem.field);
 }
 

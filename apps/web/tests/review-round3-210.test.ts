@@ -32,6 +32,22 @@ describe("210 review round 3", () => {
   });
 });
 
+const branch: CardForm = { fields: [{ name: "defaultBranch", label: "Branch", kind: "chips", value: "main", options: [{ value: "main", label: "main" }], other: "other…" },
+  { name: "onProbation", label: "Contract type", kind: "chips", value: "no", options: [{ value: "no", label: "Permanent" }, { value: "yes", label: "Probation" }] },
+  { name: "entity", label: "Region", kind: "chips", options: [{ value: "Lumen Labs Lanka", label: "Sri Lanka" }] }] };
+
+describe("210 review round 4: how a choice question starts", () => {
+  it.each([
+    ["typed text on a choice that allows other", { defaultBranch: "release" }, "defaultBranch", "release"],
+    ["a listed value", { onProbation: "yes" }, "onProbation", "yes"],
+    ["no value, so the field's own", {}, "defaultBranch", "main"],
+    ["an unlisted value falls back to a listed default", { onProbation: "maybe" }, "onProbation", "no"],
+    ["an unlisted value with no default starts empty", { entity: "Narnia" }, "entity", ""],
+  ])("%s", (_name, input, field, want) => {
+    expect(startValues(branch, input)[field]).toBe(want);
+  });
+});
+
 describe.skipIf(!hasDb)("210 review round 3 (Postgres)", () => {
   let db: Awaited<ReturnType<typeof hrDatabase>>;
   let lanka: string;
@@ -44,5 +60,12 @@ describe.skipIf(!hasDb)("210 review round 3 (Postgres)", () => {
   it.each([["Sri Lanka"], ["sri lanka"], ["LK"]])("the card starts on the full entity name for %s", async (entity) => {
     const card = await addPersonCard(await db.as("sahan"), { entity });
     expect(startValues(card.form!, { entity }).entity).toBe(lanka);
+  });
+
+  it("an unknown region, then a region two entities share, start empty so the person picks", async () => {
+    const empty = async (entity: string) => startValues((await addPersonCard(await db.as("sahan"), { entity })).form!, { entity }).entity;
+    expect(await empty("India")).toBe("");
+    await db.tx((tx) => tx.execute(sql`insert into core.legal_entity (tenant_id, name, country, base_currency) select tenant_id, 'Lumen Labs Lanka Two (fictional)', 'LK', 'LKR' from core.legal_entity limit 1`));
+    expect(await empty("Sri Lanka")).toBe("");
   });
 });
